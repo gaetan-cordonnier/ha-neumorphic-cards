@@ -4,6 +4,8 @@ Cartes Lovelace neumorphiques pour Home Assistant (thermostat, jauges verticales
 Dépôt : https://github.com/gaetan-cordonnier/ha-neumorphic-cards
 Dépôt voisin fournisseur des tokens : `../ha-neumorphic-theme` (variables `--nm-*`).
 
+Au démarrage d'une session, lire aussi `docs/passation.md` (contexte, décisions, points ouverts).
+
 ## Structure
 
 - `dist/neumorphic-cards.js` : fichier unique, écrit à la main, servi tel quel par HACS (`hacs.json`, `filename`). Aucun bundler, aucune dépendance, aucun `package.json`.
