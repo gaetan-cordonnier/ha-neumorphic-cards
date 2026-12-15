@@ -1324,4 +1324,206 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.15.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Congélateur : consigne de température (rail), super congélation, mode éco, éclairage
+// ─────────────────────────────────────────────────────────────────────────────
+const FZ_GRADIENT = ["#5dffb8", "#e6e96f", "#ff4fb0", "#e6e96f", "#5dffb8"];
+
+class NeumorphicFreezerCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("number.") && /freezer|congel/i.test(k));
+    return { type: "custom:neumorphic-freezer-card", name: "Congélateur", entity: e || "number.congelateur_temperature" };
+  }
+
+  setConfig(config) {
+    if (!config || !config.entity) throw new Error("L'option « entity » est obligatoire (le number de la consigne de température).");
+    this._config = { show_super_freeze: true, show_eco: true, show_light: true, show_ticks: true, ...config };
+    this._built = false;
+    this._pending = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 4; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _rows() {
+    const c = this._config, r = [];
+    if (c.super_freeze && c.show_super_freeze !== false) r.push({ key: "super_freeze", ent: c.super_freeze, name: "Super congélation", icon: "mdi:flash", on: "Activée", off: "Désactivée" });
+    if (c.eco_mode && c.show_eco !== false) r.push({ key: "eco_mode", ent: c.eco_mode, name: "Mode éco", icon: "mdi:leaf", on: "Activé", off: "Désactivé" });
+    if (c.light && c.show_light !== false) r.push({ key: "light", ent: c.light, name: "Éclairage intérieur", icon: "mdi:lightbulb", on: "Allumé", off: "Éteint" });
+    return r;
+  }
+
+  _render() {
+    const c = this._config, rows = this._rows();
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
+        [hidden] { display: none !important; }
+        .head { display: flex; align-items: center; gap: 14px; }
+        .ico { --mdc-icon-size: 30px; width: 30px; height: 30px; flex: none; color: var(--secondary-text-color); display: inline-flex; }
+        .ico.on { color: var(--acct); }
+        .txt { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+        .name { font-size: 16px; font-weight: 600; }
+        .state { font-size: 13px; opacity: .8; }
+        .badge { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: #e0603a; white-space: nowrap; }
+        .temp { font-size: 30px; font-weight: 700; color: var(--acct); line-height: 1; white-space: nowrap; }
+        .temp small { font-size: 15px; font-weight: 600; margin-left: 2px; }
+        .sec { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin: 18px 4px 8px; opacity: .85; }
+        .box { position: relative; height: 52px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .rail { position: absolute; left: 0; right: 0; top: 6px; height: 40px; border-radius: 20px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .ticks { position: absolute; inset: 0; }
+        .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
+        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: 15px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+        .val { position: absolute; left: 22px; top: 6px; height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .knob { position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .box.set { cursor: pointer; }
+        .box.drag .fill, .box.drag .knob { transition: none; }
+        .ends { display: flex; justify-content: space-between; margin: 0 10px; font-size: 12px; opacity: .75; }
+        .sep { height: 1px; background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); margin: 14px 0 0; }
+        .row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+        .row .ico { --mdc-icon-size: 24px; width: 24px; height: 24px; }
+        .row .name { font-size: 15px; }
+        .row.un { opacity: .45; pointer-events: none; }
+        .tg { width: 56px; height: 32px; border: 0; padding: 0; border-radius: 16px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; flex: none; }
+        .tg i { position: absolute; left: 4px; top: 4px; bottom: 4px; right: 4px; border-radius: 12px; background: var(--acc); display: none; }
+        .tg.on i { display: block; }
+        .tg b { position: absolute; top: -1px; left: -1px; width: 34px; height: 34px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: left .25s; }
+        .tg.on b { left: 23px; }
+      </style>
+      <ha-card>
+        <div class="head">
+          ${c.show_icon === false ? "" : `<ha-icon class="ico on" icon="${c.icon || "mdi:snowflake"}"></ha-icon>`}
+          <div class="txt"><div class="name"></div><div class="state"></div></div>
+          <span class="badge" hidden></span>
+          <div class="temp"></div>
+        </div>
+        <div class="sec">Température réglée</div>
+        <div class="box"><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div>
+        <div class="ends"><span class="lo"></span><span class="hi"></span></div>
+        ${rows.length ? `<div class="sep"></div>` : ""}
+        ${rows.map((r) => `<div class="row" data-k="${r.key}"><ha-icon class="ico" icon="${r.icon}"></ha-icon><div class="txt"><div class="name">${r.name}</div><div class="state"></div></div><button class="tg" aria-label="${r.name}"><i></i><b></b></button></div>`).join("")}
+      </ha-card>`;
+    const q = (s) => this.shadowRoot.querySelector(s);
+    this._e = { card: q("ha-card"), head: q(".head .ico"), name: q(".head .name"), state: q(".head .state"), badge: q(".badge"), temp: q(".temp"),
+      box: q(".box"), fill: q(".fill"), gl: q(".gl"), ticks: q(".ticks"), val: q(".val"), knob: q(".knob"), lo: q(".lo"), hi: q(".hi") };
+    this._rowEls = [...this.shadowRoot.querySelectorAll(".row")];
+    this._rowEls.forEach((el) => {
+      const r = rows.find((x) => x.key === el.dataset.k);
+      el.querySelector(".tg").addEventListener("click", () => {
+        const dom = r.ent.split(".")[0];
+        this._hass?.callService(["switch", "input_boolean", "light", "fan"].includes(dom) ? dom : "homeassistant", "toggle", { entity_id: r.ent });
+      });
+    });
+    this._bind();
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") {
+      this._ro = new ResizeObserver(() => { if (this._hass) this._update(); });
+      this._ro.observe(this._e.card);
+    }
+    if (this._hass) this._update();
+  }
+
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _opts() {
+    const c = this._config, st = this._st(c.entity), a = st?.attributes || {}, dom = c.entity.split(".")[0];
+    const ok = !!st && st.state !== "unavailable" && st.state !== "unknown" && !isNaN(parseFloat(st.state));
+    const min = Number(c.min ?? a.min ?? -24), max = Number(c.max ?? a.max ?? -16), step = Number(c.step ?? a.step ?? 1) || 1;
+    return { st, ok, min, max, step, unit: c.unit ?? a.unit_of_measurement ?? "°C",
+      settable: ok && !c.readonly && (dom === "number" || dom === "input_number"), dom };
+  }
+  _fmt(v, unit) { return String(Math.round(v * 10) / 10).replace(".", ",").replace("-", "−") + (unit ? " " + unit : ""); }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, o = this._opts();
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    if (c.show_name === false) e.name.parentElement.hidden = true;
+    e.name.textContent = c.name ?? "Congélateur";
+    const raw = this._pending ?? (o.ok ? parseFloat(o.st.state) : NaN), ok = !isNaN(raw);
+    const door = c.door ? this._st(c.door)?.state : undefined, doorOpen = door === "on";
+    e.badge.hidden = !doorOpen;
+    e.badge.textContent = "Porte ouverte";
+    e.state.textContent = !o.st ? "Entité introuvable" : (!o.ok ? (o.st.state === "unavailable" ? "Indisponible" : "Inconnu")
+      : `${c.door && door && door !== "unavailable" && door !== "unknown" ? (doorOpen ? "Porte ouverte" : "Porte fermée") + " · " : ""}consigne ${this._fmt(parseFloat(o.st.state), o.unit)}`);
+    e.state.hidden = c.show_state === false;
+    e.temp.innerHTML = ok ? `${this._fmt(raw).replace(/ $/, "")}<small>${o.unit}</small>` : "—";
+    e.temp.style.opacity = ok ? "1" : ".5";
+    e.lo.textContent = this._fmt(o.min, o.unit); e.hi.textContent = this._fmt(o.max, o.unit);
+    // rail
+    const W = e.box.clientWidth;
+    if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+    const K = 46, frac = ok ? Math.min(1, Math.max(0, (raw - o.min) / (o.max - o.min || 1))) : 0;
+    const cx = K / 2 + frac * (W - K), fw = ok ? Math.max(0, cx - 5) : 0;
+    e.fill.style.width = fw + "px";
+    e.knob.style.transform = `translateX(${cx - K / 2}px)`;
+    e.knob.style.opacity = ok ? "1" : ".5";
+    const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+    e.gl.style.width = (W - 10) + "px";
+    e.gl.style.background = `linear-gradient(to right, ${g.join(", ")})`;
+    e.val.textContent = ok ? this._fmt(raw, o.unit) : "";
+    e.val.style.opacity = fw > 78 ? "1" : "0";
+    e.box.classList.toggle("set", o.settable);
+    const n = Math.round((o.max - o.min) / o.step);
+    if (c.show_ticks && n > 1 && n <= 40) {
+      if (e.ticks.childElementCount !== n - 1) {
+        e.ticks.innerHTML = "";
+        for (let k = 1; k < n; k++) { const t = document.createElement("div"); t.className = "tick"; e.ticks.appendChild(t); }
+      }
+      [...e.ticks.children].forEach((t, k) => { t.style.left = (K / 2 + ((k + 1) / n) * (W - K)) + "px"; });
+    } else e.ticks.innerHTML = "";
+    // interrupteurs
+    this._rowEls.forEach((el) => {
+      const r = this._rows().find((x) => x.key === el.dataset.k), s = this._st(r.ent), un = !s || s.state === "unavailable" || s.state === "unknown", on = s?.state === "on";
+      el.classList.toggle("un", un || !!c.readonly);
+      el.querySelector(".tg").classList.toggle("on", on);
+      el.querySelector(".ico").classList.toggle("on", on);
+      el.querySelector(".state").textContent = !s ? "Entité introuvable" : un ? "Indisponible" : (on ? r.on : r.off);
+    });
+  }
+
+  _bind() {
+    const box = this._e.box, K = 46;
+    const val = (ev) => {
+      const o = this._opts(), r = box.getBoundingClientRect();
+      const f = Math.min(1, Math.max(0, (ev.clientX - r.left - K / 2) / (r.width - K)));
+      const v = Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step));
+      return Math.round(v * 1000) / 1000;
+    };
+    box.addEventListener("pointerdown", (ev) => {
+      if (!this._opts().settable) return;
+      box.setPointerCapture(ev.pointerId); this._drag = true; box.classList.add("drag");
+      this._pending = val(ev); this._update();
+    });
+    box.addEventListener("pointermove", (ev) => { if (!this._drag) return; this._pending = val(ev); this._update(); });
+    const end = (ev) => {
+      if (!this._drag) return;
+      this._drag = false; box.classList.remove("drag");
+      try { box.releasePointerCapture(ev.pointerId); } catch (_) {}
+      const o = this._opts(), v = this._pending;
+      if (v != null) this._hass?.callService(o.dom, "set_value", { entity_id: this._config.entity, value: v });
+      setTimeout(() => { this._pending = null; this._update(); }, 1500);
+    };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  }
+}
+customElements.define("neumorphic-freezer-card", NeumorphicFreezerCard);
+window.customCards.push({
+  type: "neumorphic-freezer-card",
+  name: "Congélateur neumorphique",
+  description: "Congélateur : consigne de température sur un rail en dégradé, super congélation, mode éco et éclairage intérieur en option.",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.16.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

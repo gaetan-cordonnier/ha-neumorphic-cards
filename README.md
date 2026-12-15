@@ -14,6 +14,7 @@ variables and also work without it, thanks to built-in fallback values.
 | Switch (filled recessed rail, raised knob with optional icon) | `custom:neumorphic-switch-card` |
 | Cover (raised open / stop / close buttons, optional position rail) | `custom:neumorphic-cover-card` |
 | Dishwasher (program, delayed start, drying option, estimates, gradient progress) | `custom:neumorphic-dishwasher-card` |
+| Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
@@ -93,6 +94,35 @@ select); "aucun" disables Start. Without `start_mode`, Start presses `start_butt
 the programs are locked, the gradient progress bar replaces the start section, and the button becomes Pause /
 Resume, with Stop next to it. The mode names in the `start_mode` select are matched in French (Aucun, Maintenant,
 Intelligent, Différé).
+
+## Freezer
+
+```yaml
+type: custom:neumorphic-freezer-card
+name: Freezer                                  # optional
+entity: number.freezer_temperature             # required: number of the temperature setpoint
+super_freeze: switch.freezer_super_freeze      # optional toggle, hidden when missing
+eco_mode: switch.freezer_eco_mode              # optional toggle, hidden when missing
+light: switch.freezer_internal_light           # optional toggle, hidden when missing
+door: binary_sensor.freezer_door               # optional: on = "Door open" badge
+color: "#5dffb8"                               # accent (default: #5dffb8)
+gradient:                                      # temperature rail (default: the common gradient)
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+  - "#e6e96f"
+  - "#5dffb8"
+show_super_freeze: true                        # false hides the toggle even if the entity is set
+show_eco: true
+show_light: true
+show_ticks: true                               # one tick per step
+readonly: false
+inactive: false                                # true: card grayed out and not clickable
+```
+
+The rail takes `min`, `max`, `step` and the unit from the `entity` (they can be overridden with the options of
+the same names). The temperature is sent on release of the rail. Each toggle appears only when its entity is set
+and its `show_*` option is not `false`.
 
 ## Installation (HACS)
 
