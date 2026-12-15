@@ -79,7 +79,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="dial">
           <div class="plate"></div>
           <div class="well"></div>
-          <svg viewBox="0 0 100 100">
+          <svg viewBox="0 0.2.0 100">
             <defs>
               <filter id="inl" x="-20%" y="-20%" width="140%" height="140%">
                 <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
@@ -229,4 +229,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.1.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.2.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
