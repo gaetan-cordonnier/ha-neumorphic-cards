@@ -623,6 +623,9 @@ class NeumorphicSliderCard extends HTMLElement {
       } else if (!this._config.show_ticks) ticks.innerHTML = "";
       const mx = row.querySelector(".max");
       if (mx) mx.textContent = this._fmt(o.max, o.step, o.unit);
+      // les repères ne passent pas sous le libellé du maximum
+      const lim = W - (mx ? mx.offsetWidth + R / 2 + 14 : 0);
+      [...ticks.children].forEach((t) => { t.style.display = parseFloat(t.style.left) > lim ? "none" : ""; });
       const v = row.querySelector(".val");
       if (v) {
         v.textContent = ok ? this._fmt(raw, o.step, o.unit) : "—";
