@@ -219,23 +219,27 @@ class NeumorphicThermostatCard extends HTMLElement {
     this._els.power.classList.toggle("hidden", this._config.show_power === false);
     this._els.power.classList.toggle("on", !off);
     // LED de fonctionnement : éteinte à l'arrêt, couleur selon le préréglage
-    const ledColors = { program: "#e5484d", eco: "#2fbf71", ...(this._config.led_colors || {}) };
-    const ledColor = ledColors[a.preset_mode] || accent;
+    const ledColors = { program: "#e5484d", manual: "#2fbf71", eco: "#ffa000", ...(this._config.led_colors || {}) };
+    const ledColor = ledColors[!a.preset_mode || a.preset_mode === "none" ? "manual" : a.preset_mode] || accent;
     this._els.led.classList.toggle("hidden", this._config.show_led === false);
     this._els.led.classList.toggle("on", !off);
     this._els.led.style.setProperty("--led", ledColor);
     // préréglages (ex. Manuel / Programme)
     if (this._config.show_presets !== false && Array.isArray(a.preset_modes)) {
-      const pk = a.preset_modes.join("|") + "|" + a.preset_mode;
+      const pm = a.preset_mode, manualNow = !pm || pm === "none";
+      const pk = a.preset_modes.join("|") + "|" + (off ? "off" : pm || "manual");
       if (this._presetsKey !== pk) {
         this._presetsKey = pk;
         this._els.presets.innerHTML = "";
-        const list = Array.isArray(this._config.presets) ? this._config.presets.filter((m) => a.preset_modes.includes(m)) : a.preset_modes;
+        // « manual » = en marche sans préréglage (clé virtuelle, ajoutée en premier par défaut)
+        const avail = ["manual", ...a.preset_modes.filter((m) => m !== "none")];
+        const list = Array.isArray(this._config.presets) ? this._config.presets.filter((m) => avail.includes(m)) : avail;
         list.forEach((m) => {
           const b = document.createElement("button");
-          b.className = "mode" + (m === a.preset_mode ? " on" : "");
-          b.textContent = this._config.preset_labels?.[m] ?? (this._hass.formatEntityAttributeValue ? this._hass.formatEntityAttributeValue(st, "preset_mode", m) : m);
-          b.addEventListener("click", () => this._call("set_preset_mode", { preset_mode: m }));
+          const active = !off && (m === "manual" ? manualNow : m === pm);
+          b.className = "mode" + (active ? " on" : "");
+          b.textContent = this._config.preset_labels?.[m] ?? (m === "manual" ? "Manuel" : this._hass.formatEntityAttributeValue ? this._hass.formatEntityAttributeValue(st, "preset_mode", m) : m);
+          b.addEventListener("click", () => this._setPreset(m));
           this._els.presets.appendChild(b);
         });
       }
@@ -258,11 +262,29 @@ class NeumorphicThermostatCard extends HTMLElement {
     }
   }
 
+  _onMode() {
+    const st = this._state;
+    return this._config.on_mode || (st?.attributes?.hvac_modes || []).find((m) => m !== "off") || "heat";
+  }
+  _setPreset(m) {
+    const st = this._state;
+    if (!st) return;
+    const wasOff = st.state === "off";
+    if (m === "manual") {
+      // comme un mode manuel : chauffage en marche, sans préréglage
+      if ((st.attributes.preset_modes || []).includes("none")) this._call("set_preset_mode", { preset_mode: "none" });
+      else this._call("set_hvac_mode", { hvac_mode: this._onMode() });
+      return;
+    }
+    if (wasOff) {
+      this._call("set_hvac_mode", { hvac_mode: this._onMode() });
+      setTimeout(() => this._call("set_preset_mode", { preset_mode: m }), 2000);
+    } else this._call("set_preset_mode", { preset_mode: m });
+  }
   _togglePower() {
     const st = this._state;
     if (!st) return;
-    const on = this._config.on_mode || (st.attributes.hvac_modes || []).find((m) => m !== "off") || "heat";
-    this._call("set_hvac_mode", { hvac_mode: st.state === "off" ? on : "off" });
+    this._call("set_hvac_mode", { hvac_mode: st.state === "off" ? this._onMode() : "off" });
   }
 
   _call(service, data) {
@@ -325,4 +347,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.7.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.8.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
