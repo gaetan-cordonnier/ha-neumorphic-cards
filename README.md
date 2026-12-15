@@ -471,6 +471,8 @@ show_max: true                # maximum value to the right of the rail
 show_ticks: true              # small marks (false to hide them)
 show_knob: true               # round raised handle (false to hide it)
 readonly: false
+# in an `entities:` list, an item can also read an attribute (read-only), e.g.
+# - { entity: climate.living_room, attribute: current_temperature, name: Living room, unit: "°C", min: 10, max: 30 }
 ```
 
 Drag the handle by finger or mouse for `number` / `input_number` entities; the value is sent on release.
