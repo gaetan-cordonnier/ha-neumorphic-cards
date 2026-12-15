@@ -17,6 +17,8 @@ variables and also work without it, thanks to built-in fallback values.
 | Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
 | Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
 | Maintenance (due date, progress rail, "Done" button; or printer ink levels) | `custom:neumorphic-maintenance-card` |
+| Alarm (arming modes, keypad, open sensors; Alarmo compatible) | `custom:neumorphic-alarm-card` |
+| Shutters (several covers, up / stop / down) | `custom:neumorphic-shutters-card` |
 | EV charger (status, drawing, session / power / cost, current rail, start / stop) | `custom:neumorphic-charger-card` |
 | Electric vehicle (target charge rail, target time, Octopus status, options) | `custom:neumorphic-vehicle-card` |
 
@@ -199,6 +201,37 @@ inks:
 ```
 
 The labels of the card are in French.
+
+## Alarm
+
+```yaml
+type: custom:neumorphic-alarm-card
+entity: alarm_control_panel.home        # required (Alarmo or any alarm_control_panel)
+name: Alarm                             # optional
+modes: [armed_away, armed_night, armed_vacation]   # also armed_home, armed_custom_bypass
+show_keypad: true                       # keypad shown only if the entity requires a code
+readonly: false
+color: "#5dffb8"
+inactive: false
+```
+
+The "Disarmed" button and the mode buttons call `alarm_disarm` / `alarm_arm_*` with the typed code
+(only when the entity has a `code_format`; arming needs a code unless `code_arm_required` is false).
+The message line shows open sensors (`open_sensors`), bypassed sensors or who armed the alarm.
+
+## Shutters
+
+```yaml
+type: custom:neumorphic-shutters-card
+name: Shutters                          # optional, false hides the title
+covers:
+  - entity: cover.all_front_shutters
+    name: Front                         # optional
+  - cover.all_rear_shutters
+readonly: false
+color: "#5dffb8"
+inactive: false
+```
 
 ## EV charger
 

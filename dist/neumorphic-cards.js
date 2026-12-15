@@ -2101,4 +2101,158 @@ class NeumorphicVehicleCard extends HTMLElement {
 customElements.define("neumorphic-vehicle-card", NeumorphicVehicleCard);
 window.customCards.push({ type: "neumorphic-vehicle-card", name: "Véhicule électrique neumorphique", description: "Véhicule : charge cible sur un rail en dégradé, heure cible, état Octopus et options de recharge.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.19.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Alarme (alarm_control_panel, compatible Alarmo) et volets groupés
+// ─────────────────────────────────────────────────────────────────────────────
+const AL_MODES = {
+  armed_away: { name: "Absent", icon: "mdi:lock", svc: "alarm_arm_away", label: "Armée – Absent" },
+  armed_night: { name: "Nuit", icon: "mdi:weather-night", svc: "alarm_arm_night", label: "Armée – Nuit" },
+  armed_vacation: { name: "Vacances", icon: "mdi:airplane", svc: "alarm_arm_vacation", label: "Armée – Vacances" },
+  armed_home: { name: "Maison", icon: "mdi:home", svc: "alarm_arm_home", label: "Armée – Maison" },
+  armed_custom_bypass: { name: "Perso", icon: "mdi:shield-star", svc: "alarm_arm_custom_bypass", label: "Armée – Perso" },
+};
+const AL_STATES = { disarmed: "Désactivée", arming: "Armement en cours…", pending: "Délai d’entrée", triggered: "Déclenchée !", disarming: "Désarmement…", unavailable: "Indisponible", unknown: "Inconnu" };
+
+class NeumorphicAlarmCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("alarm_control_panel."));
+    return { type: "custom:neumorphic-alarm-card", entity: e || "alarm_control_panel.alarmo", name: "Alarme" };
+  }
+  setConfig(config) {
+    if (!config || !config.entity) throw new Error("L'option « entity » est obligatoire (alarm_control_panel).");
+    const modes = (config.modes && config.modes.length ? config.modes : ["armed_away", "armed_night", "armed_vacation"]).filter((m) => AL_MODES[m]);
+    this._config = { show_keypad: true, ...config, modes };
+    this._code = ""; this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 8; }
+  _render() {
+    const c = this._config, ms = c.modes;
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        .shield { width: 54px; height: 54px; border-radius: 50%; background: ${NM.bg}; box-shadow: ${NM.inset}; display: grid; place-items: center; flex: none; --mdc-icon-size: 28px; color: var(--secondary-text-color); }
+        .shield.on { color: var(--acct); } .shield.bad { color: #e0603a; }
+        .head .name { font-size: 18px; font-weight: 700; } .head .state { font-size: 13px; }
+        .modes { display: grid; grid-template-columns: repeat(${ms.length + 1}, 1fr); gap: 8px; margin-top: 16px; padding: 8px; border-radius: 26px; background: ${NM.bg}; box-shadow: ${NM.inset}; }
+        .m { height: 64px; border: 0; border-radius: 20px; background: transparent; color: var(--secondary-text-color); text-shadow: inherit; font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
+        .m.on { background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); }
+        .code { margin: 16px auto 0; width: 250px; max-width: 100%; height: 44px; border-radius: 22px; background: ${NM.bg}; box-shadow: ${NM.inset}; display: flex; align-items: center; justify-content: center; font-size: 16px; letter-spacing: 6px; }
+        .code.need { color: #e0603a; letter-spacing: 0; font-size: 13px; }
+        .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 12px; justify-content: center; margin-top: 16px; }
+        .k { width: 64px; height: 64px; border: 0; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); text-shadow: inherit; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+        .k:active, .m:active { box-shadow: ${NM.insetSm}; } .k.sp { visibility: hidden; }
+        .msg { margin-top: 16px; padding: 9px 16px; border-radius: 18px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; font-size: 12px; display: flex; justify-content: space-between; gap: 10px; }
+        .msg b { color: var(--acct); text-align: right; } .msg.warn b { color: #e0a030; }
+      </style>
+      <ha-card>
+        <div class="head"><div class="shield"><ha-icon icon="mdi:shield"></ha-icon></div><div class="txt"><div class="name"></div><div class="state"></div></div><span class="badge"></span></div>
+        <div class="modes"><button class="m" data-m="disarmed"><ha-icon icon="mdi:shield-off"></ha-icon>Désarmé</button>${ms.map((m) => `<button class="m" data-m="${m}"><ha-icon icon="${AL_MODES[m].icon}"></ha-icon>${AL_MODES[m].name}</button>`).join("")}</div>
+        <div class="code" hidden></div>
+        <div class="pad" hidden>${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "x"].map((k) => k === "" ? `<span class="k sp"></span>` : `<button class="k" data-k="${k}">${k === "x" ? `<ha-icon icon="mdi:backspace-outline"></ha-icon>` : k}</button>`).join("")}</div>
+        <div class="msg"><span></span><b></b></div>
+      </ha-card>`;
+    const q = (x) => this.shadowRoot.querySelector(x);
+    this._e = { card: q("ha-card"), shield: q(".shield"), sic: q(".shield ha-icon"), name: q(".name"), state: q(".state"), badge: q(".badge"), code: q(".code"), pad: q(".pad"), msg: q(".msg"), ml: q(".msg span"), mr: q(".msg b") };
+    this.shadowRoot.querySelectorAll(".k[data-k]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.k; this._need = false;
+      this._code = k === "x" ? this._code.slice(0, -1) : (this._code + k).slice(0, 12); this._update();
+    }));
+    this.shadowRoot.querySelectorAll(".m").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.m)));
+    this._built = true;
+    if (this._hass) this._update();
+  }
+  _act(m) {
+    const st = this._hass?.states?.[this._config.entity]; if (!st || this._config.readonly) return;
+    const a = st.attributes || {}, hasCode = !!a.code_format, cur = st.state;
+    if (m === "disarmed") { if (cur === "disarmed") return; }
+    else if (cur === m) return;
+    const needCode = hasCode && (m === "disarmed" ? true : a.code_arm_required !== false);
+    if (needCode && !this._code) { this._need = true; this._update(); return; }
+    const data = { entity_id: this._config.entity }; if (this._code) data.code = this._code;
+    this._hass.callService("alarm_control_panel", m === "disarmed" ? "alarm_disarm" : AL_MODES[m].svc, data);
+    this._code = ""; this._need = false; this._update();
+  }
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, st = this._hass?.states?.[c.entity], a = st?.attributes || {}, s = st?.state;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = c.name ?? a.friendly_name ?? "Alarme";
+    const armed = !!s && s.startsWith("armed_");
+    e.state.textContent = !st ? "Entité introuvable" : armed ? (AL_MODES[s]?.label ?? s) : (AL_STATES[s] ?? s);
+    e.shield.classList.toggle("on", armed || s === "disarmed"); e.shield.classList.toggle("bad", s === "triggered");
+    e.sic.setAttribute("icon", s === "triggered" ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : s === "disarmed" ? "mdi:shield-off" : "mdi:shield");
+    const open = a.open_sensors && typeof a.open_sensors === "object" ? Object.keys(a.open_sensors) : [], byp = Array.isArray(a.bypassed_sensors) ? a.bypassed_sensors : [];
+    const nm = (id) => this._hass?.states?.[id]?.attributes?.friendly_name || id;
+    e.badge.textContent = s === "triggered" ? "Alerte" : armed ? "Armée" : s === "disarmed" ? (open.length ? "Non prête" : "Prête") : "…";
+    e.badge.className = "badge " + (s === "triggered" ? "bad" : armed || (s === "disarmed" && !open.length) ? "ok" : "");
+    this.shadowRoot.querySelectorAll(".m").forEach((b) => { const m = b.dataset.m; b.classList.toggle("on", m === s || (m === "disarmed" && s === "disarmed")); });
+    const hasCode = !!a.code_format && c.show_keypad !== false;
+    e.code.hidden = e.pad.hidden = !hasCode;
+    e.code.classList.toggle("need", !!this._need);
+    e.code.textContent = this._need ? "Saisissez le code" : (this._code ? "●".repeat(this._code.length).split("").join(" ") : "Code");
+    let l = "Tous les capteurs sont fermés", r = "", w = false;
+    if (open.length) { l = open.length + " capteur" + (open.length > 1 ? "s" : "") + " ouvert" + (open.length > 1 ? "s" : ""); r = open.map(nm).slice(0, 3).join(", "); w = true; }
+    else if (byp.length) { l = "Capteurs contournés"; r = byp.map(nm).slice(0, 3).join(", "); w = true; }
+    else if (armed && a.changed_by) { l = "Armée par"; r = a.changed_by; }
+    if (!st || ["unavailable", "unknown"].includes(s)) { l = "Indisponible"; r = ""; }
+    e.ml.textContent = l; e.mr.textContent = r; e.msg.classList.toggle("warn", w);
+  }
+}
+customElements.define("neumorphic-alarm-card", NeumorphicAlarmCard);
+window.customCards.push({ type: "neumorphic-alarm-card", name: "Alarme neumorphique", description: "Alarme (compatible Alarmo) : modes d’armement, clavier à code, capteurs ouverts.", preview: false });
+
+class NeumorphicShuttersCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).filter((k) => k.startsWith("cover.")).slice(0, 2);
+    return { type: "custom:neumorphic-shutters-card", name: "Volets", covers: e.map((x) => ({ entity: x })) };
+  }
+  setConfig(config) {
+    if (!config || !Array.isArray(config.covers) || !config.covers.length) throw new Error("L'option « covers » est obligatoire (liste de { entity, name }).");
+    this._config = { ...config, covers: config.covers.map((x) => (typeof x === "string" ? { entity: x } : x)) };
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 2 + this._config.covers.length; }
+  _render() {
+    const c = this._config;
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        .sec { margin-top: 0; }
+        .row .btns { display: flex; gap: 8px; flex: none; }
+        .cb { width: 46px; height: 40px; border: 0; border-radius: 20px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); cursor: pointer; display: grid; place-items: center; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
+        .cb:active { box-shadow: ${NM.insetSm}; }
+      </style>
+      <ha-card>
+        ${c.name === false ? "" : `<div class="sec">${c.name ?? "Volets"}</div>`}
+        ${c.covers.map((x, i) => `<div class="row" data-i="${i}" style="${i ? "" : "margin-top:0"}"><ha-icon class="ico" icon="mdi:window-shutter"></ha-icon><div class="txt"><div class="name"></div><div class="state"></div></div>
+          <div class="btns"><button class="cb" data-s="open_cover"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button><button class="cb" data-s="stop_cover"><ha-icon icon="mdi:stop"></ha-icon></button><button class="cb" data-s="close_cover"><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button></div></div>`).join("")}
+      </ha-card>`;
+    this._e = this.shadowRoot.querySelector("ha-card");
+    this.shadowRoot.querySelectorAll(".row").forEach((row) => row.querySelectorAll(".cb").forEach((b) => b.addEventListener("click", () => {
+      if (c.readonly) return; const id = c.covers[+row.dataset.i].entity; this._hass?.callService("cover", b.dataset.s, { entity_id: id });
+    })));
+    this._built = true; if (this._hass) this._update();
+  }
+  _update() {
+    const c = this._config, L = { open: "Ouvert", closed: "Fermé", opening: "Ouverture…", closing: "Fermeture…", unavailable: "Indisponible", unknown: "Inconnu" };
+    this._e.classList.toggle("dark", !!this._hass?.themes?.darkMode); this._e.classList.toggle("off", !!c.inactive);
+    this.shadowRoot.querySelectorAll(".row").forEach((row) => {
+      const x = c.covers[+row.dataset.i], st = this._hass?.states?.[x.entity], s = st?.state, pos = st?.attributes?.current_position;
+      row.querySelector(".name").textContent = x.name ?? st?.attributes?.friendly_name ?? x.entity;
+      row.querySelector(".state").textContent = !st ? "Entité introuvable" : (L[s] ?? s) + (s === "open" && typeof pos === "number" && pos < 100 ? ` (${pos} %)` : "");
+      row.querySelector(".ico").classList.toggle("on", s === "open" || s === "opening");
+      row.querySelector(".ico").setAttribute("icon", s === "closed" ? "mdi:window-shutter" : "mdi:window-shutter-open");
+      row.classList.toggle("un", !st || ["unavailable", "unknown"].includes(s));
+    });
+  }
+}
+customElements.define("neumorphic-shutters-card", NeumorphicShuttersCard);
+window.customCards.push({ type: "neumorphic-shutters-card", name: "Volets groupés neumorphiques", description: "Plusieurs volets dans une carte : état et boutons monter, stop, descendre.", preview: false });
+
+console.info("%c NEUMORPHIC-CARDS %c 0.20.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
