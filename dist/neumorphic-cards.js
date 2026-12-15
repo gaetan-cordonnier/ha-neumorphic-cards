@@ -319,23 +319,30 @@ class NeumorphicThermostatCard extends HTMLElement {
   }
 
   _drag(e, start) {
+    const r = this._els.dial.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     if (start) {
-      const r = this._els.dial.getBoundingClientRect();
-      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
-      if (d < 0.5) return; // clic sur le bouton central : on ignore
-      this._dragging = true;
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy) / (r.width / 2);
+      if (d < 0.12) return; // tout au centre : l'angle n'a pas de sens
       this._els.dial.setPointerCapture(e.pointerId);
+      this._down = { x: e.clientX, y: e.clientY };
+      // sur l'anneau : réaction immédiate ; sur le bouton central : seulement si on tourne (évite les appuis accidentels)
+      this._dragging = d >= 0.5;
     }
-    if (!this._dragging) return;
+    if (!this._down) return;
+    if (!this._dragging) {
+      if (Math.hypot(e.clientX - this._down.x, e.clientY - this._down.y) < 6) return;
+      this._dragging = true;
+    }
     this._pending = this._valueAt(e);
     this._update();
   }
 
   _release(e) {
-    if (!this._dragging) return;
-    this._dragging = false;
+    const was = this._dragging;
+    this._dragging = false; this._down = null;
     try { this._els.dial.releasePointerCapture(e.pointerId); } catch (_) {}
-    this._commit();
+    if (was) this._commit();
   }
 }
 
@@ -347,4 +354,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.8.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.8.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
