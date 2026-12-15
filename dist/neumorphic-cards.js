@@ -22,6 +22,23 @@ function arcPath(a0, a1, r) {
   return `M ${x0.toFixed(3)} ${y0.toFixed(3)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(3)} ${y1.toFixed(3)}`;
 }
 
+let _cctx;
+function parseColor(c) {
+  try {
+    _cctx = _cctx || document.createElement("canvas").getContext("2d");
+    _cctx.fillStyle = "#000"; _cctx.fillStyle = String(c);
+    const v = _cctx.fillStyle;
+    if (v[0] === "#") return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
+    const m = v.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
+  } catch (e) { return [0, 0, 0]; }
+}
+function gradAt(stops, t) {
+  if (stops.length === 1) return stops[0];
+  const x = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
+  const i = Math.min(Math.floor(x), stops.length - 2), f = x - i;
+  return stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+}
+
 class NeumorphicThermostatCard extends HTMLElement {
   static getStubConfig(hass) {
     const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("climate."));
@@ -107,6 +124,7 @@ class NeumorphicThermostatCard extends HTMLElement {
             </defs>
             <path class="track" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)" d="${arcPath(START, START + SWEEP, 33.8)}"></path>
             <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)"></path>
+            <g class="grad" filter="url(#inl)"></g>
           </svg>
           <div class="knob"></div>
           <div class="dimple-wrap"><div class="dimple"></div></div>
@@ -124,7 +142,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="modes presets"></div>
       </ha-card>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
-    this._els = { name: $(".name"), fill: $(".fill"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), led: $(".led"), dial: $(".dial") };
+    this._els = { name: $(".name"), fill: $(".fill"), grad: $(".grad"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), led: $(".led"), dial: $(".dial") };
     this._els.power.addEventListener("click", () => this._togglePower());
     $(".minus").addEventListener("click", () => this._nudge(-1));
     $(".plus").addEventListener("click", () => this._nudge(1));
@@ -157,8 +175,36 @@ class NeumorphicThermostatCard extends HTMLElement {
     const accent = this._config.color || (heating ? "var(--state-climate-heat-color, #ff8100)" : "var(--primary-color, #3fb98f)");
     this._els.name.textContent = this._config.name || a.friendly_name || this._config.entity;
     const fill = this._els.fill;
-    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 33.8)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
-    fill.setAttribute("stroke", accent);
+    const gstops = Array.isArray(this._config.gradient) && this._config.gradient.length > 1 ? this._config.gradient.map(parseColor) : null;
+    if (gstops) {
+      fill.style.opacity = 0;
+      const gk = `${gstops.join("|")}|${ang.toFixed(2)}`;
+      if (this._gradKey !== gk) {
+        this._gradKey = gk;
+        const g = this._els.grad, NS = "http://www.w3.org/2000/svg", step = 2.5;
+        g.innerHTML = "";
+        if (frac > 0.002) {
+          const col = (a) => { const [r, gg, b] = gradAt(gstops, (a - START) / SWEEP); return `rgb(${r},${gg},${b})`; };
+          for (let a = START; a < ang - 0.01; a += step) {
+            const b = Math.min(a + step, ang);
+            const p = document.createElementNS(NS, "path");
+            p.setAttribute("d", arcPath(a, Math.min(b + 0.5, ang + 0.0001), 33.8));
+            p.setAttribute("fill", "none"); p.setAttribute("stroke-width", "5.4");
+            p.setAttribute("stroke", col((a + b) / 2));
+            g.appendChild(p);
+          }
+          [[START, col(START)], [ang, col(ang)]].forEach(([a, c]) => {
+            const [x, y] = pt(a, 33.8), d = document.createElementNS(NS, "circle");
+            d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("r", 2.7); d.setAttribute("fill", c);
+            g.appendChild(d);
+          });
+        }
+      }
+    } else {
+      this._els.grad.innerHTML = ""; this._gradKey = null;
+      if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 33.8)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
+      fill.setAttribute("stroke", accent);
+    }
     this._els.dimple.style.setProperty("--a", `${ang}deg`);
     const off = st.state === "off";
     this._els.target.innerHTML = off ? "—" : `${this._fmt(value)}<small>°C</small>`;
@@ -273,4 +319,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.6.5 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.7.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
