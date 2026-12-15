@@ -2255,4 +2255,133 @@ class NeumorphicShuttersCard extends HTMLElement {
 customElements.define("neumorphic-shutters-card", NeumorphicShuttersCard);
 window.customCards.push({ type: "neumorphic-shutters-card", name: "Volets groupés neumorphiques", description: "Plusieurs volets dans une carte : état et boutons monter, stop, descendre.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.20.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Météo (weather.*) et carte d'information à pictogramme gravé
+// ─────────────────────────────────────────────────────────────────────────────
+const WX_ICONS = { "clear-night": "mdi:weather-night", cloudy: "mdi:weather-cloudy", exceptional: "mdi:alert-circle-outline", fog: "mdi:weather-fog", hail: "mdi:weather-hail", lightning: "mdi:weather-lightning", "lightning-rainy": "mdi:weather-lightning-rainy", partlycloudy: "mdi:weather-partly-cloudy", pouring: "mdi:weather-pouring", rainy: "mdi:weather-rainy", snowy: "mdi:weather-snowy", "snowy-rainy": "mdi:weather-snowy-rainy", sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant" };
+const WX_LABELS = { "clear-night": "Nuit claire", cloudy: "Nuageux", exceptional: "Exceptionnel", fog: "Brouillard", hail: "Grêle", lightning: "Orageux", "lightning-rainy": "Orage et pluie", partlycloudy: "Éclaircies", pouring: "Pluie forte", rainy: "Pluvieux", snowy: "Neigeux", "snowy-rainy": "Neige fondue", sunny: "Ensoleillé", windy: "Venteux", "windy-variant": "Venteux", unavailable: "Indisponible", unknown: "Inconnu" };
+const WX_COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+
+class NeumorphicWeatherCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("weather."));
+    return { type: "custom:neumorphic-weather-card", entity: e || "weather.home" };
+  }
+  setConfig(config) {
+    if (!config || !config.entity) throw new Error("L'option « entity » est obligatoire (weather.*).");
+    this._config = { days: 5, show_stats: true, ...config };
+    this._built = false; this._unsub?.then?.((u) => u && u()); this._unsub = null; this._fc = null; this._sub = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { const first = !this._hass; this._hass = h; if (this._built) { this._update(); if (first || !this._unsub) this._subscribe(); } }
+  getCardSize() { return 4; }
+  connectedCallback() { if (this._built && this._hass) this._subscribe(); }
+  disconnectedCallback() { this._unsub?.then?.((u) => u && u()); this._unsub = null; }
+  _subscribe() {
+    if (this._unsub || !this._hass?.connection) return;
+    try {
+      this._unsub = this._hass.connection.subscribeMessage((ev) => { this._fc = ev?.forecast || []; this._update(); }, { "type": "weather/subscribe_forecast", "forecast_type": "daily", "entity_id": this._config.entity }).catch(() => { this._unsub = null; return null; });
+    } catch (_) { this._unsub = null; }
+  }
+  _render() {
+    const c = this._config, n = Math.max(1, Math.min(7, Number(c.days) || 5));
+    const eng = "text-shadow: 1px 1px 1px rgba(255,255,255,.9), -1px -1px 1px rgba(13,39,80,.14);";
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        .big { --mdc-icon-size: 52px; width: 52px; height: 52px; color: var(--acct); flex: none; display: inline-flex; filter: drop-shadow(2px 3px 3px var(--c-s2)); }
+        .big ha-icon { width: 52px; height: 52px; }
+        .head .name { font-size: 22px; font-weight: 700; } .head .state { font-size: 13px; }
+        .tmp { margin-left: auto; text-align: right; font-size: 34px; font-weight: 800; line-height: 1; } .tmp small { display: block; font-size: 12px; font-weight: 500; margin-top: 6px; opacity: .85; }
+        .stats { display: flex; justify-content: space-between; margin: 16px 4px 0; gap: 6px; }
+        .st { flex: 1; text-align: center; font-size: 11px; ${eng} } .st b { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; } .st[hidden] { display: none; }
+        ha-card.dark .st { text-shadow: 1px 1px 1px rgba(0,0,0,.6), -1px -1px 0 rgba(255,255,255,.05); }
+        .days { display: grid; grid-template-columns: repeat(${n}, 1fr); gap: 8px; margin-top: 16px; }
+        .d { padding: 10px 2px 12px; border-radius: 20px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; text-align: center; font-size: 12px; min-width: 0; }
+        .d ha-icon { --mdc-icon-size: 28px; width: 28px; height: 28px; display: block; margin: 5px auto; color: var(--acct); }
+        .d b { display: block; font-size: 14px; } .d span { opacity: .8; }
+        .d.today { background: ${NM.bg}; box-shadow: ${NM.insetSm}; }
+      </style>
+      <ha-card>
+        <div class="head"><span class="big"><ha-icon icon="mdi:weather-cloudy"></ha-icon></span><div class="txt"><div class="name"></div><div class="state"></div></div><div class="tmp"><span class="t"></span><small class="fl"></small></div></div>
+        <div class="stats"><div class="st" data-k="wind">Vent<b></b></div><div class="st" data-k="hum">Humidité<b></b></div><div class="st" data-k="pres">Pression<b></b></div><div class="st" data-k="uv">UV<b></b></div></div>
+        <div class="days"></div>
+      </ha-card>`;
+    this._e = { card: this.shadowRoot.querySelector("ha-card"), big: this.shadowRoot.querySelector(".big ha-icon"), name: this.shadowRoot.querySelector(".name"), state: this.shadowRoot.querySelector(".state"), t: this.shadowRoot.querySelector(".t"), fl: this.shadowRoot.querySelector(".fl"), days: this.shadowRoot.querySelector(".days") };
+    this._built = true;
+    if (this._hass) { this._update(); this._subscribe(); }
+  }
+  _f(v, d = 0) { return Number(v).toFixed(d).replace(".", ","); }
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, st = this._hass?.states?.[c.entity], a = st?.attributes || {}, s = st?.state;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = WX_LABELS[s] ?? s ?? "Entité introuvable";
+    e.state.textContent = c.name ?? a.friendly_name ?? "";
+    e.big.setAttribute("icon", WX_ICONS[s] ?? "mdi:weather-cloudy");
+    const tu = a.temperature_unit ?? "°C", num = (x) => typeof x === "number" || (x !== null && x !== undefined && !isNaN(parseFloat(x)));
+    e.t.textContent = num(a.temperature) ? `${this._f(a.temperature, 1)} ${tu}` : "–";
+    e.fl.textContent = num(a.apparent_temperature) ? `Ressenti ${this._f(a.apparent_temperature, 1)}°` : "";
+    const set = (k, txt) => { const el = this.shadowRoot.querySelector(`.st[data-k="${k}"]`); el.hidden = !txt; if (txt) el.querySelector("b").textContent = txt; };
+    const st2 = c.show_stats !== false;
+    const dir = num(a.wind_bearing) ? WX_COMPASS[Math.round(((parseFloat(a.wind_bearing) % 360) / 22.5)) % 16] : (typeof a.wind_bearing === "string" ? a.wind_bearing : "");
+    set("wind", st2 && num(a.wind_speed) ? `${this._f(a.wind_speed, a.wind_speed < 10 ? 1 : 0)} ${a.wind_speed_unit ?? "km/h"}${dir ? " " + dir : ""}` : "");
+    set("hum", st2 && num(a.humidity) ? `${Math.round(a.humidity)} %` : "");
+    set("pres", st2 && num(a.pressure) ? `${Math.round(a.pressure)} ${a.pressure_unit ?? "hPa"}` : "");
+    const uvs = c.uv ? this._hass?.states?.[c.uv] : undefined, uvv = uvs && num(uvs.state) ? uvs.state : (num(a.uv_index) ? a.uv_index : undefined);
+    set("uv", st2 && uvv !== undefined ? this._f(uvv, 0) : "");
+    const n = Math.max(1, Math.min(7, Number(c.days) || 5)), fc = (this._fc || []).slice(0, n), jours = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    e.days.innerHTML = fc.map((f, i) => { const d = new Date(f.datetime); return `<div class="d ${i === 0 ? "today" : ""}">${jours[d.getDay()]}<ha-icon icon="${WX_ICONS[f.condition] ?? "mdi:weather-cloudy"}"></ha-icon><b>${num(f.temperature) ? this._f(f.temperature, 1) + "°" : "–"}</b><span>${num(f.templow) ? this._f(f.templow, 1) + "°" : ""}</span></div>`; }).join("");
+    e.days.hidden = !fc.length;
+  }
+}
+customElements.define("neumorphic-weather-card", NeumorphicWeatherCard);
+window.customCards.push({ type: "neumorphic-weather-card", name: "Météo neumorphique", description: "Météo actuelle, vent, humidité, pression, UV et prévisions sur plusieurs jours.", preview: false });
+
+class NeumorphicInfoCard extends HTMLElement {
+  static getStubConfig() { return { type: "custom:neumorphic-info-card", name: "Information", icon: "mdi:information-outline", lines: [] }; }
+  setConfig(config) {
+    if (!config) throw new Error("Configuration manquante.");
+    this._config = { lines: [], ...config };
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 1; }
+  _render() {
+    const c = this._config;
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        ha-card { padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: ${c.script || c.tap_action ? "pointer" : "default"}; }
+        .eng { --mdc-icon-size: 28px; width: 28px; height: 28px; flex: none; display: inline-flex; color: var(--c-ink); opacity: .55; text-shadow: none; filter: drop-shadow(1px 1px 0 var(--c-light)); }
+        ha-card.dark .eng { color: #000; opacity: .6; filter: drop-shadow(1px 1px 0 rgba(255,255,255,.08)); }
+        .name { font-size: 14px; font-weight: 600; } .state { font-size: 12px; opacity: .85; }
+      </style>
+      <ha-card><ha-icon class="eng" icon="${c.icon ?? "mdi:information-outline"}"></ha-icon><div class="txt"><div class="name"></div><div class="state"></div></div></ha-card>`;
+    this._e = { card: this.shadowRoot.querySelector("ha-card"), name: this.shadowRoot.querySelector(".name"), state: this.shadowRoot.querySelector(".state") };
+    this._e.card.addEventListener("click", () => {
+      if (c.readonly) return;
+      if (c.script) { const [d, sv] = c.script.split("."); this._hass?.callService(d, sv, {}); }
+    });
+    this._built = true; if (this._hass) this._update();
+  }
+  _update() {
+    const c = this._config, e = this._e;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = c.name ?? "";
+    const parts = (c.lines || []).map((l) => {
+      const o = typeof l === "string" ? { entity: l } : l, st = this._hass?.states?.[o.entity];
+      if (!st || ["unavailable", "unknown"].includes(st.state)) return "–";
+      const n = parseFloat(st.state), u = o.unit ?? st.attributes?.unit_of_measurement ?? "";
+      return isNaN(n) ? st.state : `${String(Math.round(n * 10) / 10).replace(".", ",")}${u ? " " + u : ""}`;
+    });
+    e.state.textContent = parts.length ? parts.join(" · ") : (c.subtitle ?? "");
+  }
+}
+customElements.define("neumorphic-info-card", NeumorphicInfoCard);
+window.customCards.push({ type: "neumorphic-info-card", name: "Information neumorphique", description: "Pictogramme gravé, nom et valeurs d’entités ; appui optionnel pour lancer un script.", preview: false });
+
+console.info("%c NEUMORPHIC-CARDS %c 0.21.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

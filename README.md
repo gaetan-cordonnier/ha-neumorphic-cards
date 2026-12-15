@@ -17,6 +17,8 @@ variables and also work without it, thanks to built-in fallback values.
 | Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
 | Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
 | Maintenance (due date, progress rail, "Done" button; or printer ink levels) | `custom:neumorphic-maintenance-card` |
+| Weather (current conditions, wind / humidity / pressure / UV, daily forecast) | `custom:neumorphic-weather-card` |
+| Info (engraved icon, name, entity values, optional script on tap) | `custom:neumorphic-info-card` |
 | Alarm (arming modes, keypad, open sensors; Alarmo compatible) | `custom:neumorphic-alarm-card` |
 | Shutters (several covers, up / stop / down) | `custom:neumorphic-shutters-card` |
 | EV charger (status, drawing, session / power / cost, current rail, start / stop) | `custom:neumorphic-charger-card` |
@@ -201,6 +203,37 @@ inks:
 ```
 
 The labels of the card are in French.
+
+## Weather
+
+```yaml
+type: custom:neumorphic-weather-card
+entity: weather.home            # required
+name: Home                      # optional (default: the entity name)
+days: 5                         # forecast days, 1 to 7 (default 5)
+uv: sensor.home_uv              # optional: UV sensor (otherwise `uv_index` of the weather entity)
+show_stats: true                # false hides wind / humidity / pressure / UV
+color: "#5dffb8"
+inactive: false
+```
+
+The daily forecast comes from the `weather/subscribe_forecast` subscription (no `weather.get_forecasts` polling).
+Wind, humidity and pressure are engraved in the card, not in recessed wells.
+
+## Info
+
+```yaml
+type: custom:neumorphic-info-card
+name: Outdoor
+icon: mdi:thermometer           # engraved icon
+lines:                          # values joined with " · "
+  - sensor.outdoor_temperature
+  - entity: sensor.outdoor_humidity
+    unit: "%"                   # optional
+subtitle: Voice announcement    # text when `lines` is empty
+script: script.weather_announce # optional: called when the card is tapped
+readonly: false
+```
 
 ## Alarm
 
