@@ -20,6 +20,8 @@ variables and also work without it, thanks to built-in fallback values.
 
 ## Cover
 
+<p align="center"><img src="docs/cover-light.png" alt="Cover card, light theme" width="330"> &nbsp; <img src="docs/cover-dark.png" alt="Cover card, dark theme" width="330"></p>
+
 ```yaml
 type: custom:neumorphic-cover-card
 entity: cover.living_room_shutter   # a cover entity
@@ -51,6 +53,8 @@ position is sent on release. Without a position, or with `show_slider: false`, t
 the three buttons. Position 0 is closed and 100 is open.
 
 ## Dishwasher
+
+<p align="center"><img src="docs/dishwasher-light.png" alt="Dishwasher card, light theme" width="330"> &nbsp; <img src="docs/dishwasher-dark.png" alt="Dishwasher card, dark theme" width="330"></p>
 
 ```yaml
 type: custom:neumorphic-dishwasher-card
@@ -96,6 +100,8 @@ Resume, with Stop next to it. The mode names in the `start_mode` select are matc
 Intelligent, Différé).
 
 ## Freezer
+
+<p align="center"><img src="docs/freezer-light.png" alt="Freezer card, light theme" width="330"> &nbsp; <img src="docs/freezer-dark.png" alt="Freezer card, dark theme" width="330"></p>
 
 ```yaml
 type: custom:neumorphic-freezer-card
