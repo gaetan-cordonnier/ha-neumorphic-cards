@@ -58,8 +58,8 @@ class NeumorphicThermostatCard extends HTMLElement {
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
         .dimple { position: absolute; top: 50%; left: 84%; width: 8%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.28)), inset -1px -1px 2px var(--nm-light, #fff); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-        .g-dark { stroke: var(--nm-shade, rgba(13,39,80,.30)); }
-        .g-light { stroke: var(--nm-light, rgba(255,255,255,.95)); }
+        .g-dark { stroke: var(--nm-shade, rgba(13,39,80,.24)); filter: blur(.7px); }
+        .g-light { stroke: var(--nm-light, rgba(255,255,255,.95)); filter: blur(.5px); }
         .g-floor { stroke: ${NM.bg}; }
         .fill { filter: drop-shadow(0.4px 0.6px 0.5px rgba(13,39,80,.35)); }
         .handle { fill: ${NM.bg}; filter: drop-shadow(0.5px 0.8px 0.8px rgba(13,39,80,.45)) drop-shadow(-0.4px -0.4px 0.5px #fff); }
@@ -81,8 +81,8 @@ class NeumorphicThermostatCard extends HTMLElement {
           <div class="plate"></div>
           <svg viewBox="0 0 100 100">
             <g fill="none" stroke-linecap="round" stroke-width="8.6">
-              <path class="g-dark" transform="translate(-0.45 -0.45)" d="${arcPath(START, START + SWEEP, 40)}"></path>
-              <path class="g-light" transform="translate(0.45 0.45)" d="${arcPath(START, START + SWEEP, 40)}"></path>
+              <path class="g-dark" transform="translate(-0.7 -0.7)" d="${arcPath(START, START + SWEEP, 40)}"></path>
+              <path class="g-light" transform="translate(0.7 0.7)" d="${arcPath(START, START + SWEEP, 40)}"></path>
               <path class="g-floor" stroke-width="8.2" d="${arcPath(START, START + SWEEP, 40)}"></path>
             </g>
             <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round"></path>
