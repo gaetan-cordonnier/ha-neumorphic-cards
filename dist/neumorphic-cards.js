@@ -81,6 +81,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led, #3fb98f) 70%, #fff) 0%, var(--led, #3fb98f) 55%, color-mix(in srgb, var(--led, #3fb98f) 75%, #000) 100%); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.4), inset -1px -1px 1.5px rgba(255,255,255,.35), 0 0 4px 0 color-mix(in srgb, var(--led, #3fb98f) 60%, transparent); }
         .led::before { content: ""; position: absolute; z-index: 1; top: 2.8px; left: 3.1px; width: 4.4px; height: 2.6px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,.95), rgba(255,255,255,0) 75%); transform: rotate(-35deg); opacity: .35; transition: opacity .3s; pointer-events: none; }
         .led.on::before { opacity: 1; }
+        .led.on { box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.38)), inset -2px -2px 3px var(--nm-light, rgba(255,255,255,.95)), 0 0 0 1px rgba(13,39,80,.06), 0 0 9px 1px color-mix(in srgb, var(--led, #3fb98f) 28%, transparent), 0 0 18px 3px color-mix(in srgb, var(--led, #3fb98f) 12%, transparent); }
         .led.hidden { display: none; }
         .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
         .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
@@ -272,4 +273,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.6.3 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.6.4 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
