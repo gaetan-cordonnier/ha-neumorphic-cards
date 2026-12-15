@@ -167,7 +167,7 @@ class NeumorphicThermostatCard extends HTMLElement {
     this._els.power.classList.toggle("hidden", this._config.show_power === false);
     this._els.power.classList.toggle("on", !off);
     // LED de fonctionnement : éteinte à l'arrêt, couleur selon le préréglage
-    const ledColors = { program: "#2f7bff", eco: "#2fbf71", ...(this._config.led_colors || {}) };
+    const ledColors = { program: "#e5484d", eco: "#2fbf71", ...(this._config.led_colors || {}) };
     const ledColor = ledColors[a.preset_mode] || accent;
     this._els.led.classList.toggle("hidden", this._config.show_led === false);
     this._els.led.classList.toggle("on", !off);
@@ -273,4 +273,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.6.4 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.6.5 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
