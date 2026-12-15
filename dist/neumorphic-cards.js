@@ -59,8 +59,8 @@ class NeumorphicThermostatCard extends HTMLElement {
         .knob::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
           box-shadow: 0 0 0 .6px var(--nm-shade, rgba(13,39,80,.18)); }
-        .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
-        .dimple { position: absolute; top: 50%; left: 81%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+        .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transform: rotate(var(--a, 0deg)); transition: transform .15s ease-out; }
+        .dimple { position: absolute; top: 50%; left: 81%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a, 0deg))); border-radius: 50%;
           background: linear-gradient(145deg, #d3d9e1 0%, #e6eaf0 55%, #f4f6f9 100%);
           box-shadow: inset 2px 2.5px 3px var(--nm-shade, rgba(13,39,80,.42)), inset -1px -1.5px 1.5px var(--nm-light, rgba(255,255,255,.9)), 1px 1.5px 0 var(--nm-light, rgba(255,255,255,.95)); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -147,7 +147,7 @@ class NeumorphicThermostatCard extends HTMLElement {
     const fill = this._els.fill;
     if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 33.8)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
     fill.setAttribute("stroke", accent);
-    this._els.dimple.style.transform = `rotate(${ang}deg)`;
+    this._els.dimple.style.setProperty("--a", `${ang}deg`);
     const off = st.state === "off";
     this._els.target.innerHTML = off ? "—" : `${this._fmt(value)}<small>°C</small>`;
     this._els.current.textContent = a.current_temperature != null ? `${this._fmt(a.current_temperature)} °C` : "";
