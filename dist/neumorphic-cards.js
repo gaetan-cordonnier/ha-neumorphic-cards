@@ -891,6 +891,7 @@ class NeumorphicCoverCard extends HTMLElement {
         button[hidden] { display: none; }
         button:disabled { opacity: .4; cursor: default; }
         .na { opacity: .55; }
+        ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
         .box { position: relative; height: ${K + 6}px; margin-top: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
         .rail { position: absolute; left: 0; right: 0; top: ${(K + 6 - R) / 2}px; height: ${R}px; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
         .ticks { position: absolute; inset: 0; }
@@ -949,6 +950,7 @@ class NeumorphicCoverCard extends HTMLElement {
     if (!this._built) return;
     const c = this._config, e = this._els, i = this._info();
     e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.disabled);
     const open = i.state === "open" || i.state === "opening" || (i.pos !== null && i.pos > 0 && i.state !== "closed");
     const dc = i.a.device_class, pair = COVER_ICONS[dc] || ["mdi:window-shutter", "mdi:window-shutter-open"];
     if (e.ico) { e.ico.setAttribute("icon", c.icon || i.a.icon || pair[open ? 1 : 0]); e.ico.classList.toggle("on", open && i.avail); }
