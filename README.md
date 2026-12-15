@@ -12,8 +12,39 @@ variables and also work without it, thanks to built-in fallback values.
 | Vertical pill gauges (recessed rail, gradient) | `custom:neumorphic-gauge-card` |
 | Horizontal gauge (recessed rail, gradient, raised handle) | `custom:neumorphic-slider-card` |
 | Switch (filled recessed rail, raised knob with optional icon) | `custom:neumorphic-switch-card` |
+| Cover (raised open / stop / close buttons, optional position rail) | `custom:neumorphic-cover-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
+
+## Cover
+
+```yaml
+type: custom:neumorphic-cover-card
+entity: cover.living_room_shutter   # a cover entity
+name: Living room                   # optional
+icon: mdi:window-shutter            # optional (otherwise the state icon, by device class)
+show_slider: true                   # false: no position rail, header and three buttons only
+show_ticks: true                    # graduations on the rail
+show_knob: true                     # round raised handle on the rail
+color: "#5dffb8"                    # rail fill and active button color (default: primary color)
+gradient:                           # optional: gradient instead of `color`
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+  - "#e6e96f"
+  - "#5dffb8"
+height: 40                          # rail thickness in px (default 40)
+readonly: false                     # true: the rail only displays the position
+show_icon: true
+show_name: true
+show_state: true                    # state text under the name (with the position when partial)
+```
+
+Three raised round buttons: open, stop, close. The button of the current movement appears pressed; open is
+disabled when fully open, close when fully closed, and stop is only active while the cover moves. Buttons the
+entity does not support are hidden. The rail needs a cover with `set_position` and a `current_position`; the
+position is sent on release. Without a position, or with `show_slider: false`, the card is just the header and
+the three buttons. Position 0 is closed and 100 is open.
 
 ## Installation (HACS)
 

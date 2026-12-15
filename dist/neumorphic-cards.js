@@ -836,4 +836,198 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.13.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Volet : icône, nom, état, trois boutons en relief (ouvrir / stop / fermer)
+// et, en option, un rail de position (comme la jauge horizontale)
+// ─────────────────────────────────────────────────────────────────────────────
+const COVER_ICONS = {
+  garage: ["mdi:garage", "mdi:garage-open"], gate: ["mdi:gate", "mdi:gate-open"],
+  door: ["mdi:door-closed", "mdi:door-open"], window: ["mdi:window-closed", "mdi:window-open"],
+  curtain: ["mdi:curtains-closed", "mdi:curtains"], blind: ["mdi:blinds", "mdi:blinds-open"],
+  awning: ["mdi:awning-outline", "mdi:awning-outline"],
+};
+const COVER_LABELS = { open: "Ouvert", closed: "Fermé", opening: "Ouverture…", closing: "Fermeture…", unavailable: "Indisponible", unknown: "Inconnu" };
+
+class NeumorphicCoverCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("cover."));
+    return { type: "custom:neumorphic-cover-card", entity: e || "cover.volet_salon", show_slider: true };
+  }
+
+  setConfig(config) {
+    if (!config || !config.entity || !String(config.entity).startsWith("cover.")) throw new Error("L'option « entity » est obligatoire (une entité cover).");
+    this._config = { show_slider: true, show_ticks: true, show_knob: true, show_state: true, show_icon: true, show_name: true, height: 40, ...config };
+    this._built = false;
+    this._pending = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return this._config?.show_slider === false ? 1 : 2; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _render() {
+    const c = this._config, R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R + 6;
+    const slider = c.show_slider !== false;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card { padding: ${slider ? "14px 18px 18px" : "12px 18px"}; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --acc: ${c.color || "var(--primary-color, #3fb98f)"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        .head { display: flex; align-items: center; gap: 14px; }
+        .ico { --mdc-icon-size: 28px; flex: none; color: var(--secondary-text-color); }
+        .ico.on { color: var(--acc); }
+        .txt { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+        .name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .state { font-size: 13px; opacity: .8; }
+        .btns { display: flex; gap: 10px; flex: none; }
+        button { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn};
+          color: var(--secondary-text-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 20px; transition: box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+        button.press { box-shadow: ${NM.insetSm}; color: var(--acc); }
+        button[hidden] { display: none; }
+        button:disabled { opacity: .4; cursor: default; }
+        .na { opacity: .55; }
+        .box { position: relative; height: ${K + 6}px; margin-top: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .rail { position: absolute; left: 0; right: 0; top: ${(K + 6 - R) / 2}px; height: ${R}px; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .ticks { position: absolute; inset: 0; }
+        .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
+        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K + 6 - R) / 2}px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .knob { position: absolute; top: 3px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .box.set { cursor: pointer; }
+        .box.drag .fill, .box.drag .knob { transition: none; }
+        .box[hidden] { display: none; }
+      </style>
+      <ha-card>
+        <div class="head">
+          ${c.show_icon === false ? "" : `<ha-icon class="ico"></ha-icon>`}
+          <div class="txt">${c.show_name === false ? "" : `<div class="name"></div>`}${c.show_state === false ? "" : `<div class="state"></div>`}</div>
+          <div class="btns">
+            <button class="up" aria-label="Ouvrir"><ha-icon icon="mdi:chevron-up"></ha-icon></button>
+            <button class="stop" aria-label="Stop"><ha-icon icon="mdi:stop"></ha-icon></button>
+            <button class="down" aria-label="Fermer"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
+          </div>
+        </div>
+        ${slider ? `<div class="box" hidden><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div>${c.show_knob === false ? "" : `<div class="knob"></div>`}</div>` : ""}
+      </ha-card>`;
+    const q = (s) => this.shadowRoot.querySelector(s);
+    this._els = { card: q("ha-card"), ico: q(".ico"), name: q(".name"), state: q(".state"), up: q(".up"), stop: q(".stop"), down: q(".down"), box: q(".box"), head: q(".head") };
+    this._els.up.addEventListener("click", () => this._svc("open_cover"));
+    this._els.stop.addEventListener("click", () => this._svc("stop_cover"));
+    this._els.down.addEventListener("click", () => this._svc("close_cover"));
+    if (this._els.box) this._bind(this._els.box);
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined" && this._els.box) {
+      this._ro = new ResizeObserver(() => { if (this._hass) this._update(); });
+      this._ro.observe(this._els.card);
+    }
+    this._update();
+  }
+
+  _svc(service, data) {
+    if (!this._hass) return;
+    this._hass.callService("cover", service, { entity_id: this._config.entity, ...(data || {}) });
+  }
+
+  _info() {
+    const c = this._config, st = this._hass?.states?.[c.entity], a = st?.attributes || {};
+    const state = st ? st.state : "unavailable";
+    const avail = !!st && state !== "unavailable" && state !== "unknown";
+    const f = Number(a.supported_features ?? 11) || 0;
+    const posRaw = a.current_position;
+    const pos = posRaw === undefined || posRaw === null || isNaN(Number(posRaw)) ? null : Math.min(100, Math.max(0, Number(posRaw)));
+    const moving = state === "opening" || state === "closing";
+    return { st, a, state, avail, f, pos, moving, canPos: (f & 4) !== 0 && pos !== null, settable: avail && !c.readonly && (f & 4) !== 0 };
+  }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._els, i = this._info();
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    const open = i.state === "open" || i.state === "opening" || (i.pos !== null && i.pos > 0 && i.state !== "closed");
+    const dc = i.a.device_class, pair = COVER_ICONS[dc] || ["mdi:window-shutter", "mdi:window-shutter-open"];
+    if (e.ico) { e.ico.setAttribute("icon", c.icon || i.a.icon || pair[open ? 1 : 0]); e.ico.classList.toggle("on", open && i.avail); }
+    if (e.name) e.name.textContent = c.name ?? i.a.friendly_name ?? c.entity;
+    if (e.state) {
+      let txt = this._hass?.formatEntityState ? this._hass.formatEntityState(i.st || { state: "unavailable", attributes: {}, entity_id: c.entity }) : (COVER_LABELS[i.state] || i.state);
+      if (i.pos !== null && i.pos > 0 && i.pos < 100) txt += " · " + i.pos + " %";
+      e.state.textContent = txt;
+    }
+    e.head.classList.toggle("na", !i.avail);
+    e.up.hidden = !(i.f & 1); e.stop.hidden = !(i.f & 8); e.down.hidden = !(i.f & 2);
+    const fullyOpen = i.state === "open" && (i.pos === null || i.pos >= 100), fullyClosed = i.state === "closed" && (i.pos === null || i.pos <= 0);
+    e.up.disabled = !i.avail || fullyOpen || i.state === "opening";
+    e.down.disabled = !i.avail || fullyClosed || i.state === "closing";
+    e.stop.disabled = !i.avail || !i.moving;
+    e.up.classList.toggle("press", i.state === "opening");
+    e.down.classList.toggle("press", i.state === "closing");
+    if (e.box) this._updateRail(i);
+  }
+
+  _updateRail(i) {
+    const c = this._config, box = this._els.box;
+    const show = i.canPos || (this._pending !== null && i.settable);
+    box.hidden = !show;
+    this._els.card.style.paddingBottom = show ? "" : "12px";
+    if (!show) return;
+    box.classList.toggle("na", !i.avail);
+    const R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R + 6;
+    const W = box.clientWidth;
+    if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+    const raw = this._pending ?? i.pos;
+    const frac = raw === null ? 0 : raw / 100;
+    const cx = K / 2 + frac * (W - K);
+    let fw = Math.max(0, cx - 5);
+    if (c.show_knob === false && frac > 0) fw = Math.max(R - 10, fw);
+    const fill = box.querySelector(".fill");
+    fill.style.width = fw + "px"; fill.style.display = frac > 0 ? "" : "none";
+    const kn = box.querySelector(".knob"); if (kn) kn.style.transform = `translateX(${cx - K / 2}px)`;
+    const gl = box.querySelector(".gl"), grad = it_grad({}, c);
+    gl.style.width = (W - 10) + "px";
+    gl.style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : (c.color || "var(--primary-color, #3fb98f)");
+    box.classList.toggle("set", i.settable);
+    const ticks = box.querySelector(".ticks");
+    if (c.show_ticks && !ticks.childElementCount) {
+      for (let k = 1; k < 10; k++) { const t = document.createElement("div"); t.className = "tick"; t.style.left = (K / 2 + (k / 10) * (W - K)) + "px"; ticks.appendChild(t); }
+    } else if (!c.show_ticks) ticks.innerHTML = "";
+    const v = box.querySelector(".val");
+    v.textContent = raw === null ? "—" : Math.round(raw) + " %";
+    v.style.opacity = frac > 0.18 ? "1" : "0";
+  }
+
+  _bind(box) {
+    const val = (e) => {
+      const r = box.getBoundingClientRect(), R = Number(this._config.height) || 40, K = this._config.show_knob === false ? 10 : R + 6;
+      return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - K / 2) / (r.width - K))) * 100);
+    };
+    box.addEventListener("pointerdown", (e) => {
+      if (!this._info().settable) return;
+      box.setPointerCapture(e.pointerId); this._drag = true; box.classList.add("drag");
+      this._pending = val(e); this._update();
+    });
+    box.addEventListener("pointermove", (e) => { if (!this._drag) return; this._pending = val(e); this._update(); });
+    const end = (e) => {
+      if (!this._drag) return;
+      this._drag = false; box.classList.remove("drag");
+      try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+      this._svc("set_cover_position", { position: this._pending });
+      setTimeout(() => { this._pending = null; this._update(); }, 2500);
+    };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  }
+}
+customElements.define("neumorphic-cover-card", NeumorphicCoverCard);
+window.customCards.push({
+  type: "neumorphic-cover-card",
+  name: "Volet neumorphique",
+  description: "Volet : boutons ouvrir / stop / fermer en relief et, en option, rail de position à poignée ronde (réglé au relâchement).",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.14.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
