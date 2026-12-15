@@ -30,7 +30,7 @@ class NeumorphicThermostatCard extends HTMLElement {
 
   setConfig(config) {
     if (!config || !config.entity) throw new Error("L'option « entity » est obligatoire (une entité climate).");
-    this._config = { show_modes: false, show_presets: true, show_power: true, ...config };
+    this._config = { show_modes: false, show_presets: true, show_power: true, show_led: true, ...config };
     this._pending = null;
     this._build();
   }
@@ -76,12 +76,17 @@ class NeumorphicThermostatCard extends HTMLElement {
         .power { position: absolute; top: 14px; left: 16px; width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
         .power.on { background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: var(--nm-power-color, var(--primary-color)); }
         .power.hidden { display: none; }
+        .led { position: absolute; top: 27px; right: 29px; width: 12px; height: 12px; border-radius: 50%; background: ${NM.bg}; box-shadow: ${NM.insetSm}; }
+        .led::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: rgba(120,130,145,.28); box-shadow: inset 0 1px 1px rgba(0,0,0,.18); transition: background .3s, box-shadow .3s; }
+        .led.on::after { background: radial-gradient(circle at 35% 32%, #fff 0%, var(--led, #3fb98f) 45%, var(--led, #3fb98f) 100%); box-shadow: 0 0 6px 1px var(--led, #3fb98f), 0 0 12px 2px color-mix(in srgb, var(--led, #3fb98f) 45%, transparent); }
+        .led.hidden { display: none; }
         .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
         .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
         .mode.on { box-shadow: ${NM.insetSm}; color: var(--primary-color); }
       </style>
       <ha-card>
         <button class="power" aria-label="Marche / Arrêt"><ha-icon icon="mdi:power"></ha-icon></button>
+        <span class="led" aria-hidden="true"></span>
         <div class="head"><span class="name"></span></div>
         <div class="dial">
           <div class="well"></div>
@@ -116,7 +121,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="modes presets"></div>
       </ha-card>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
-    this._els = { name: $(".name"), fill: $(".fill"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), dial: $(".dial") };
+    this._els = { name: $(".name"), fill: $(".fill"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), led: $(".led"), dial: $(".dial") };
     this._els.power.addEventListener("click", () => this._togglePower());
     $(".minus").addEventListener("click", () => this._nudge(-1));
     $(".plus").addEventListener("click", () => this._nudge(1));
@@ -158,6 +163,12 @@ class NeumorphicThermostatCard extends HTMLElement {
     // bouton marche / arrêt
     this._els.power.classList.toggle("hidden", this._config.show_power === false);
     this._els.power.classList.toggle("on", !off);
+    // LED de fonctionnement : éteinte à l'arrêt, couleur selon le préréglage
+    const ledColors = { program: "#2f7bff", eco: "#2fbf71", ...(this._config.led_colors || {}) };
+    const ledColor = ledColors[a.preset_mode] || accent;
+    this._els.led.classList.toggle("hidden", this._config.show_led === false);
+    this._els.led.classList.toggle("on", !off);
+    this._els.led.style.setProperty("--led", ledColor);
     // préréglages (ex. Manuel / Programme)
     if (this._config.show_presets !== false && Array.isArray(a.preset_modes)) {
       const pk = a.preset_modes.join("|") + "|" + a.preset_mode;
@@ -259,4 +270,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.5.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.6.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
