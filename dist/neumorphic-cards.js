@@ -50,17 +50,20 @@ class NeumorphicThermostatCard extends HTMLElement {
         ha-card, .card { background: ${NM.bg}; border-radius: ${NM.radius}; box-shadow: ${NM.raised}; padding: 16px 16px 20px; text-shadow: ${NM.engrave}; color: var(--primary-text-color); }
         .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
         .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
-        .channel { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: ${NM.inset}; }
-        .knob { position: absolute; inset: 22%; border-radius: 50%;
+        .plate { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.raised}); }
+        .seat { position: absolute; inset: 19.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 4px 4px 8px var(--nm-shade, rgba(13,39,80,.26)), inset -4px -4px 8px var(--nm-light, rgba(255,255,255,.95)); }
+        .knob { position: absolute; inset: 23%; border-radius: 50%;
           background: radial-gradient(circle at 32% 26%, var(--nm-knob-hi, #fff) 0%, ${NM.bg} 72%, var(--nm-knob-edge, #e9eef2) 100%);
-          box-shadow: 0 0 0 3px ${NM.bg}, 0 0 0 4px var(--nm-knob-ring, rgba(13,39,80,.07)), -6px -6px 12px var(--nm-light, rgba(255,255,255,.95)), 7px 7px 14px var(--nm-shade, rgba(13,39,80,.22)), inset 1px 1px 2px rgba(255,255,255,.8); }
-        .dimple-wrap { position: absolute; inset: 22%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
-        .dimple { position: absolute; top: 50%; left: 83%; width: 8%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.28)), inset -1px -1px 2px var(--nm-light, #fff); }
+          box-shadow: -4px -4px 8px var(--nm-light, rgba(255,255,255,.95)), 5px 5px 10px var(--nm-shade, rgba(13,39,80,.24)), inset 1px 1px 2px rgba(255,255,255,.8); }
+        .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
+        .dimple { position: absolute; top: 50%; left: 84%; width: 8%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.28)), inset -1px -1px 2px var(--nm-light, #fff); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-        .track { stroke: var(--nm-shade, rgba(13,39,80,.10)); opacity: .55; }
+        .g-dark { stroke: var(--nm-shade, rgba(13,39,80,.30)); }
+        .g-light { stroke: var(--nm-light, rgba(255,255,255,.95)); }
+        .g-floor { stroke: ${NM.bg}; }
         .fill { filter: drop-shadow(0.4px 0.6px 0.5px rgba(13,39,80,.35)); }
         .handle { fill: ${NM.bg}; filter: drop-shadow(0.5px 0.8px 0.8px rgba(13,39,80,.45)) drop-shadow(-0.4px -0.4px 0.5px #fff); }
-        .center { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+        .center { position: absolute; inset: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
         .label { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
         .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
         .target small { font-size: .4em; vertical-align: top; position: relative; top: .25em; margin-left: 2px; }
@@ -75,12 +78,17 @@ class NeumorphicThermostatCard extends HTMLElement {
       <ha-card>
         <div class="head"><span class="name"></span></div>
         <div class="dial">
-          <div class="channel"></div>
+          <div class="plate"></div>
           <svg viewBox="0 0 100 100">
-            <path class="track" fill="none" stroke-width="6.4" stroke-linecap="round" d="${arcPath(START, START + SWEEP, 39)}"></path>
-            <path class="fill" fill="none" stroke-width="6.4" stroke-linecap="round"></path>
-            <circle class="handle" r="4.2"></circle>
+            <g fill="none" stroke-linecap="round" stroke-width="8.6">
+              <path class="g-dark" transform="translate(-0.45 -0.45)" d="${arcPath(START, START + SWEEP, 40)}"></path>
+              <path class="g-light" transform="translate(0.45 0.45)" d="${arcPath(START, START + SWEEP, 40)}"></path>
+              <path class="g-floor" stroke-width="8.2" d="${arcPath(START, START + SWEEP, 40)}"></path>
+            </g>
+            <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round"></path>
+            <circle class="handle" r="3.7"></circle>
           </svg>
+          <div class="seat"></div>
           <div class="knob"></div>
           <div class="dimple-wrap"><div class="dimple"></div></div>
           <div class="center">
@@ -128,9 +136,9 @@ class NeumorphicThermostatCard extends HTMLElement {
     const accent = this._config.color || (heating ? "var(--state-climate-heat-color, #ff8100)" : "var(--primary-color, #3fb98f)");
     this._els.name.textContent = this._config.name || a.friendly_name || this._config.entity;
     const fill = this._els.fill;
-    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 39)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
+    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 40)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
     fill.setAttribute("stroke", accent);
-    const [hx, hy] = pt(ang, 39);
+    const [hx, hy] = pt(ang, 40);
     this._els.handle.setAttribute("cx", hx); this._els.handle.setAttribute("cy", hy);
     this._els.dimple.style.transform = `rotate(${ang}deg)`;
     const off = st.state === "off";
