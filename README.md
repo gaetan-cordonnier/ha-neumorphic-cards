@@ -11,6 +11,7 @@ Cartes Lovelace neumorphiques pour Home Assistant, pensées pour accompagner le 
 | Thermostat rotatif (gorge creusée, bouton en relief, repère) | `custom:neumorphic-thermostat-card` |
 | Jauges verticales en pilule (rail creux, dégradé) | `custom:neumorphic-gauge-card` |
 | Jauge horizontale (rail creux, dégradé, poignée en relief) | `custom:neumorphic-slider-card` |
+| Interrupteur (rail creux rempli, poignée en relief) | `custom:neumorphic-switch-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Carte thermostat, thème clair" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Carte thermostat, thème sombre" width="280"></p>
 
@@ -59,9 +60,11 @@ type: custom:neumorphic-gauge-card
 title: Batteries            # facultatif
 height: 170                 # hauteur des rails en px (défaut 170)
 gradient:                   # facultatif : dégradé du bas (minimum) vers le haut (maximum)
-  - "#ff5a5f"
-  - "#ffd54f"
-  - "#4cd98a"
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+  - "#e6e96f"
+  - "#5dffb8"
 min: 0                      # défauts communs, modifiables par entité
 max: 100
 entities:
@@ -112,3 +115,25 @@ readonly: false
 ```
 
 La poignée se fait glisser au doigt ou à la souris pour les entités `number` / `input_number` ; la valeur est envoyée au relâchement. Le texte des cartes utilise `--secondary-text-color` (le gris de l'en-tête du thème).
+
+## Interrupteur
+
+<p align="center"><img src="docs/switch-light.png" alt="Interrupteur, thème clair" width="330"> &nbsp; <img src="docs/switch-dark.png" alt="Interrupteur, thème sombre" width="330"></p>
+
+```yaml
+type: custom:neumorphic-switch-card
+entity: switch.borne            # switch, input_boolean, light, fan…
+name: Borne activée             # facultatif
+icon: mdi:ev-station            # facultatif (sinon l'icône de l'état de l'entité)
+color: "#3fb98f"                # couleur du rail allumé (défaut : couleur principale du thème)
+gradient:                       # facultatif : dégradé à la place de `color`
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+height: 44                      # hauteur du rail en px (défaut 44)
+show_icon: true
+show_name: true
+show_state: true                # « Activé » / « Désactivé » sous le nom
+```
+
+Un appui n'importe où sur le rail bascule l'entité ; on peut aussi faire glisser la poignée. Quand l'entité est allumée, le rail est rempli jusqu'à la poignée, placée à droite.
