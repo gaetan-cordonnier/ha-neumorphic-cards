@@ -682,56 +682,56 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   setConfig(config) {
     if (!config.entity) throw new Error("`entity` est requis");
-    this._config = { height: 44, show_icon: true, show_name: true, show_state: true, ...config };
+    this._config = { width: 56, height: 32, show_icon: true, show_name: true, show_state: true, ...config };
     this._built = false;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._render();
   }
 
   set hass(h) { this._hass = h; if (this._built) this._update(); }
-  getCardSize() { return 2; }
+  getCardSize() { return 1; }
+
+  _dims() {
+    const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
+    return { Wd, R, P: 3, K: R - 6 };
+  }
 
   _render() {
-    const R = Number(this._config.height) || 44, K = R + 10;
+    const { Wd, R, P, K } = this._dims();
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
-        ha-card { padding: 14px 16px 16px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+        ha-card { padding: 14px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius}; cursor: pointer;
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent); }
         ha-card.dark { --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
-        .head { display: flex; align-items: center; gap: 12px; margin: 0 4px 12px; min-height: 36px; text-shadow: ${NM.engrave}; }
-        .ico { --mdc-icon-size: 28px; color: var(--secondary-text-color); display: flex; transition: color .3s; }
+        ha-card.na { cursor: default; }
+        .head { display: flex; align-items: center; gap: 14px; min-height: ${Math.max(36, R)}px; text-shadow: ${NM.engrave}; }
+        .ico { --mdc-icon-size: 26px; color: var(--secondary-text-color); display: flex; flex: none; transition: color .3s; }
         .ico.on { color: var(--nm-switch-icon, var(--sw-color)); }
-        .txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+        .txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; flex: 1 1 auto; }
         .name { font-size: 15px; font-weight: 600; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .state { font-size: 13px; color: var(--secondary-text-color); opacity: .8; }
-        .box { position: relative; height: ${K}px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
-        .box.off { cursor: default; opacity: .55; }
-        .rail { position: absolute; left: 0; right: 0; top: 5px; height: ${R}px; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
-        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .3s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
-        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .knob { position: absolute; top: 0; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .3s ease; pointer-events: none; }
+        .box { position: relative; flex: none; width: ${Wd}px; height: ${R}px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+        .na .box { opacity: .55; cursor: default; }
+        .rail { position: absolute; inset: 0; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; overflow: hidden; }
+        .fill { position: absolute; left: ${P}px; top: ${P}px; bottom: ${P}px; width: 0; border-radius: ${(R - 2 * P) / 2}px; overflow: hidden; transition: width .25s ease; box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--c-light) 50%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; width: ${Wd - 2 * P}px; }
+        .knob { position: absolute; top: ${P}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -2px -2px 4px color-mix(in srgb, var(--c-light) 90%, transparent), 2px 2px 4px var(--c-s2); transition: transform .25s ease; pointer-events: none; }
         .box.drag .fill, .box.drag .knob { transition: none; }
       </style>
       <ha-card>
-        ${this._config.show_icon || this._config.show_name || this._config.show_state ? `<div class="head">
+        <div class="head">
           ${this._config.show_icon ? `<span class="ico"></span>` : ""}
           <div class="txt">${this._config.show_name ? `<span class="name"></span>` : ""}${this._config.show_state ? `<span class="state"></span>` : ""}</div>
-        </div>` : ""}
-        <div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="knob"></div></div>
+          <div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="knob"></div></div>
+        </div>
       </ha-card>`;
     this._els = { card: this.shadowRoot.querySelector("ha-card"), box: this.shadowRoot.querySelector(".box"), ico: this.shadowRoot.querySelector(".ico") };
     this._bind();
     this._built = true;
-    if (typeof ResizeObserver !== "undefined") {
-      this._ro = new ResizeObserver(() => { if (this._hass) this._update(); });
-      this._ro.observe(this._els.card);
-    }
     if (this._hass) this._update();
   }
-
-  disconnectedCallback() { this._ro?.disconnect(); }
 
   _on() {
     const st = this._hass?.states?.[this._config.entity];
@@ -741,21 +741,19 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _update() {
     const h = this._hass, c = this._config, st = h.states?.[c.entity];
-    const R = Number(c.height) || 44, K = R + 10;
+    const { Wd, P, K } = this._dims();
     this._els.card.classList.toggle("dark", !!h.themes?.darkMode);
-    const color = c.color || "var(--primary-color, #3fb98f)";
-    this._els.card.style.setProperty("--sw-color", Array.isArray(c.gradient) && c.gradient.length ? c.gradient[0] : color);
-    const box = this._els.box, W = box.clientWidth;
-    if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+    const color = c.color || "#5dffb8";
+    const grad = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : null;
+    this._els.card.style.setProperty("--sw-color", grad ? grad[0] : color);
     const avail = !!st && st.state !== "unavailable";
+    this._els.card.classList.toggle("na", !avail);
     const on = this._on();
-    box.classList.toggle("off", !avail);
-    const cx = this._dragX != null ? Math.min(W - K / 2, Math.max(K / 2, this._dragX)) : (on ? W - K / 2 : K / 2);
-    this.shadowRoot.querySelector(".fill").style.width = Math.max(0, cx - 5) + "px";
-    this.shadowRoot.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
-    const gl = this.shadowRoot.querySelector(".gl");
-    gl.style.width = (W - 10) + "px";
-    gl.style.background = Array.isArray(c.gradient) && c.gradient.length > 1 ? `linear-gradient(to right, ${c.gradient.join(", ")})` : color;
+    const maxX = Wd - P - K;
+    const x = this._dragX != null ? Math.min(maxX, Math.max(P, this._dragX - K / 2)) : (on ? maxX : P);
+    this.shadowRoot.querySelector(".fill").style.width = Math.max(0, x + K / 2 - P) + "px";
+    this.shadowRoot.querySelector(".knob").style.transform = `translateX(${x}px)`;
+    this.shadowRoot.querySelector(".gl").style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : color;
     const nm = this.shadowRoot.querySelector(".name");
     if (nm) nm.textContent = c.name ?? st?.attributes?.friendly_name ?? c.entity;
     const sx = this.shadowRoot.querySelector(".state");
@@ -774,27 +772,27 @@ class NeumorphicSwitchCard extends HTMLElement {
   }
 
   _toggle(target) {
-    const h = this._hass, id = this._config.entity;
     this._pending = target;
     this._update();
-    h.callService("homeassistant", target ? "turn_on" : "turn_off", { entity_id: id });
+    this._hass.callService("homeassistant", target ? "turn_on" : "turn_off", { entity_id: this._config.entity });
     clearTimeout(this._pt);
     this._pt = setTimeout(() => { this._pending = null; this._dragX = null; if (this._hass) this._update(); }, 2500);
   }
+
+  _avail() { const st = this._hass?.states?.[this._config.entity]; return !!st && st.state !== "unavailable"; }
 
   _bind() {
     const box = this._els.box;
     let x0 = 0, moved = false, down = false;
     const rect = () => box.getBoundingClientRect();
     box.addEventListener("pointerdown", (e) => {
-      const st = this._hass?.states?.[this._config.entity];
-      if (!st || st.state === "unavailable") return;
-      down = true; moved = false; x0 = e.clientX;
+      if (!this._avail()) return;
+      e.stopPropagation(); down = true; moved = false; x0 = e.clientX;
       try { box.setPointerCapture(e.pointerId); } catch (_) {}
     });
     box.addEventListener("pointermove", (e) => {
       if (!down) return;
-      if (Math.abs(e.clientX - x0) > 8) { moved = true; box.classList.add("drag"); }
+      if (Math.abs(e.clientX - x0) > 5) { moved = true; box.classList.add("drag"); }
       if (moved) { this._dragX = e.clientX - rect().left; this._update(); }
     });
     const end = (e) => {
@@ -802,14 +800,20 @@ class NeumorphicSwitchCard extends HTMLElement {
       down = false; box.classList.remove("drag");
       try { box.releasePointerCapture(e.pointerId); } catch (_) {}
       const on = this._on();
-      let target;
-      if (moved) { const r = rect(); target = (e.clientX - r.left) > r.width / 2; } else target = !on;
+      const r = rect();
+      const target = moved ? (e.clientX - r.left) > r.width / 2 : !on;
       this._dragX = null;
+      this._swallow = true; setTimeout(() => { this._swallow = false; }, 0);
       if (moved && target === on) { this._update(); return; }
       this._toggle(target);
     };
     box.addEventListener("pointerup", end);
     box.addEventListener("pointercancel", () => { down = false; this._dragX = null; box.classList.remove("drag"); this._update(); });
+    // un appui n'importe où sur la carte bascule aussi l'entité
+    this._els.card.addEventListener("click", () => {
+      if (this._swallow || !this._avail()) return;
+      this._toggle(!this._on());
+    });
   }
 }
 customElements.define("neumorphic-switch-card", NeumorphicSwitchCard);
@@ -820,4 +824,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.12.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.12.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
