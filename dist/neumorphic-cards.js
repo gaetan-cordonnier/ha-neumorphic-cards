@@ -2260,6 +2260,29 @@ window.customCards.push({ type: "neumorphic-shutters-card", name: "Volets group�
 // ─────────────────────────────────────────────────────────────────────────────
 const WX_ICONS = { "clear-night": "mdi:weather-night", cloudy: "mdi:weather-cloudy", exceptional: "mdi:alert-circle-outline", fog: "mdi:weather-fog", hail: "mdi:weather-hail", lightning: "mdi:weather-lightning", "lightning-rainy": "mdi:weather-lightning-rainy", partlycloudy: "mdi:weather-partly-cloudy", pouring: "mdi:weather-pouring", rainy: "mdi:weather-rainy", snowy: "mdi:weather-snowy", "snowy-rainy": "mdi:weather-snowy-rainy", sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant" };
 const WX_LABELS = { "clear-night": "Nuit claire", cloudy: "Nuageux", exceptional: "Exceptionnel", fog: "Brouillard", hail: "Grêle", lightning: "Orageux", "lightning-rainy": "Orage et pluie", partlycloudy: "Éclaircies", pouring: "Pluie forte", rainy: "Pluvieux", snowy: "Neigeux", "snowy-rainy": "Neige fondue", sunny: "Ensoleillé", windy: "Venteux", "windy-variant": "Venteux", unavailable: "Indisponible", unknown: "Inconnu" };
+// Pictogrammes météo colorés (dessinés pour ces cartes, viewBox 17 x 17)
+const WX_SUN = '<circle cx="8.5" cy="8.5" r="5.2" fill="#fdd93c"/>';
+const WX_CLOUD = (c, dx, dy, k) => `<path transform="translate(${dx} ${dy}) scale(${k})" d="M4.6 14.2h8.2a3.2 3.2 0 0 0 .5-6.35 4.5 4.5 0 0 0-8.6-1A3.8 3.8 0 0 0 4.6 14.2z" fill="${c}"/>`;
+const WX_DROPS = (n, y) => Array.from({ length: n }, (_, i) => { const x = n === 2 ? 6.2 + i * 4.6 : 5 + i * 3.5; return `<path d="M${x} ${y}l-.9 2.2" stroke="#4fa3e8" stroke-width="1.5" stroke-linecap="round"/>`; }).join("");
+const WX_SVG = {
+  sunny: WX_SUN,
+  "clear-night": '<path d="M12.6 11.6A6 6 0 0 1 5.4 3.2a6 6 0 1 0 7.2 8.4z" fill="#fdd93c"/>',
+  partlycloudy: '<circle cx="5.6" cy="5.6" r="3.6" fill="#fdd93c"/>' + WX_CLOUD("#a9b2bc", 1.6, 1.4, .82),
+  cloudy: WX_CLOUD("#9aa4af", 0, -0.4, 1),
+  fog: WX_CLOUD("#a9b2bc", 0, -2, .9) + '<path d="M3.5 12.4h10M5 14.6h8" stroke="#9aa4af" stroke-width="1.3" stroke-linecap="round"/>',
+  rainy: WX_CLOUD("#8d98a4", 0, -2.2, .95) + WX_DROPS(3, 12.4),
+  pouring: WX_CLOUD("#7b8794", 0, -2.6, .95) + WX_DROPS(3, 11.2) + '<path d="M6.8 14.2l-.7 1.8M10.3 14.2l-.7 1.8" stroke="#2f80d0" stroke-width="1.5" stroke-linecap="round"/>',
+  lightning: WX_CLOUD("#6d7885", 0, -2.2, .95) + '<path d="M9.4 9.4L6.9 13h1.9l-.8 3.4 3.1-4.4H9.3z" fill="#fdd93c"/>',
+  "lightning-rainy": WX_CLOUD("#6d7885", 0, -2.6, .95) + '<path d="M9 9.2L6.7 12.4h1.7l-.7 3 2.8-3.9H8.8z" fill="#fdd93c"/>' + '<path d="M4.2 11.8l-.7 1.8M13 11.8l-.7 1.8" stroke="#4fa3e8" stroke-width="1.5" stroke-linecap="round"/>',
+  snowy: WX_CLOUD("#a9b2bc", 0, -2.4, .95) + '<g fill="#8fd0ff"><circle cx="5.2" cy="13" r="1.1"/><circle cx="8.5" cy="14.4" r="1.1"/><circle cx="11.8" cy="13" r="1.1"/></g>',
+  "snowy-rainy": WX_CLOUD("#a9b2bc", 0, -2.4, .95) + '<circle cx="5.4" cy="13.2" r="1.1" fill="#8fd0ff"/><circle cx="11.8" cy="13.2" r="1.1" fill="#8fd0ff"/><path d="M8.5 11.8l-.8 2.2" stroke="#4fa3e8" stroke-width="1.5" stroke-linecap="round"/>',
+  hail: WX_CLOUD("#8d98a4", 0, -2.4, .95) + '<g fill="#cfe9ff" stroke="#8fd0ff" stroke-width=".6"><circle cx="5.4" cy="13" r="1.2"/><circle cx="8.5" cy="14.4" r="1.2"/><circle cx="11.6" cy="13" r="1.2"/></g>',
+  windy: '<path d="M2 6.2h8.2a2 2 0 1 0-2-2M2 9.4h11a2.2 2.2 0 1 1-2.2 2.2M2 12.6h5" fill="none" stroke="#8d98a4" stroke-width="1.4" stroke-linecap="round"/>',
+  exceptional: '<path d="M8.5 2.2l6.4 11.4H2.1z" fill="#e8962e"/><path d="M8.5 6.6v3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8.5" cy="11.9" r=".9" fill="#fff"/>',
+};
+WX_SVG["windy-variant"] = WX_SVG.windy;
+function wxSvg(cond, px, m) { return `<svg viewBox="0 0 17 17" width="${px}" height="${px}" style="display:block;margin:${m ?? "5px auto"};filter:drop-shadow(1px 2px 1.5px rgba(13,39,80,.22))">${WX_SVG[cond] ?? WX_SVG.cloudy}</svg>`; }
+
 const WX_COMPASS = ["N", "N-NE", "NE", "E-NE", "E", "E-SE", "SE", "S-SE", "S", "S-SO", "SO", "O-SO", "O", "O-NO", "NO", "N-NO"];
 
 class NeumorphicWeatherCard extends HTMLElement {
@@ -2305,12 +2328,12 @@ class NeumorphicWeatherCard extends HTMLElement {
         .d.today { background: ${NM.bg}; box-shadow: ${NM.insetSm}; }
       </style>
       <ha-card>
-        <div class="head"><span class="big"><ha-icon icon="mdi:weather-cloudy"></ha-icon></span><div class="txt"><div class="name"></div><div class="state"></div></div><div class="tmp"><span class="t"></span><small class="fl"></small></div></div>
+        <div class="head"><span class="big"></span><div class="txt"><div class="name"></div><div class="state"></div></div><div class="tmp"><span class="t"></span><small class="fl"></small></div></div>
         <div class="sub" hidden></div>
         <div class="stats"><div class="st" data-k="wind">Vent<b></b></div><div class="st" data-k="hum">Humidité<b></b></div><div class="st" data-k="pres">Pression<b></b></div><div class="st" data-k="uv">UV<b></b></div></div>
         <div class="days"></div>
       </ha-card>`;
-    this._e = { sub: this.shadowRoot.querySelector(".sub"), card: this.shadowRoot.querySelector("ha-card"), big: this.shadowRoot.querySelector(".big ha-icon"), name: this.shadowRoot.querySelector(".name"), state: this.shadowRoot.querySelector(".state"), t: this.shadowRoot.querySelector(".t"), fl: this.shadowRoot.querySelector(".fl"), days: this.shadowRoot.querySelector(".days") };
+    this._e = { sub: this.shadowRoot.querySelector(".sub"), card: this.shadowRoot.querySelector("ha-card"), big: this.shadowRoot.querySelector(".big"), name: this.shadowRoot.querySelector(".name"), state: this.shadowRoot.querySelector(".state"), t: this.shadowRoot.querySelector(".t"), fl: this.shadowRoot.querySelector(".fl"), days: this.shadowRoot.querySelector(".days") };
     this._built = true;
     if (this._hass) { this._update(); this._subscribe(); }
   }
@@ -2323,7 +2346,7 @@ class NeumorphicWeatherCard extends HTMLElement {
     let nm = c.name ?? a.friendly_name ?? "";
     if (c.name_from) { const ne = this._hass?.states?.[c.name_from.entity]; const v = ne ? (c.name_from.attribute ? ne.attributes?.[c.name_from.attribute] : ne.state) : undefined; if (v) nm = v; }
     e.state.textContent = nm;
-    e.big.setAttribute("icon", WX_ICONS[s] ?? "mdi:weather-cloudy");
+    e.big.innerHTML = wxSvg(s, 50, "0");
     const tu = a.temperature_unit ?? "°C", num = (x) => typeof x === "number" || (x !== null && x !== undefined && !isNaN(parseFloat(x)));
     e.t.textContent = num(a.temperature) ? `${this._f(a.temperature, 1)} ${tu}` : "–";
     e.fl.textContent = num(a.apparent_temperature) ? `Ressenti ${this._f(a.apparent_temperature, 1)}°` : "";
@@ -2353,7 +2376,7 @@ class NeumorphicWeatherCard extends HTMLElement {
       return;
     }
     const n = Math.max(1, Math.min(7, Number(c.days) || 5)), fc = (this._fc || []).slice(0, n), jours = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-    e.days.innerHTML = fc.map((f, i) => { const d = new Date(f.datetime); return `<div class="d ${i === 0 ? "today" : ""}">${jours[d.getDay()]}<ha-icon icon="${WX_ICONS[f.condition] ?? "mdi:weather-cloudy"}"></ha-icon><b>${num(f.temperature) ? this._f(f.temperature, 1) + "°" : "–"}</b><span>${num(f.templow) ? this._f(f.templow, 1) + "°" : ""}</span></div>`; }).join("");
+    e.days.innerHTML = fc.map((f, i) => { const d = new Date(f.datetime); return `<div class="d ${i === 0 ? "today" : ""}">${jours[d.getDay()]}${wxSvg(f.condition, 30)}<b>${num(f.temperature) ? this._f(f.temperature, 1) + "°" : "–"}</b><span>${num(f.templow) ? this._f(f.templow, 1) + "°" : ""}</span></div>`; }).join("");
     e.days.hidden = !fc.length;
   }
 }
@@ -2506,13 +2529,13 @@ class NeumorphicForecastCard extends HTMLElement {
     e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.card.classList.toggle("off", !!c.inactive);
     const ic = (k) => WX_ICONS[k] ?? "mdi:weather-cloudy", H = Array.isArray(a[c.hours]) ? a[c.hours] : [], D = Array.isArray(a[c.days]) ? a[c.days] : [];
     const sig = JSON.stringify([H, D]); if (this._sig === sig) return; this._sig = sig;
-    e.hrs.innerHTML = H.map((h, i) => `<div class="h ${i ? "" : "now"}">${i === 0 ? "Maint." : (h[3] && h[0] === 0 ? "Demain" : h[0] + " h")}<ha-icon icon="${ic(h[1])}"></ha-icon><b>${h[2]}°</b></div>`).join("");
+    e.hrs.innerHTML = H.map((h, i) => `<div class="h ${i ? "" : "now"}">${i === 0 ? "Maint." : (h[3] && h[0] === 0 ? "Demain" : h[0] + " h")}${wxSvg(h[1], 28)}<b>${h[2]}°</b></div>`).join("");
     const lab = `<div class="lab"><div>Matin</div><div>Après-midi</div><div>Nuit</div></div>`;
     const days = D.map((x) => {
       const d = x.d || [], s2 = x.s || [], full = s2.length && s2.every((v) => v && v.length);
       let y = `<div class="j">${x.j}</div><div class="mm">${d.length ? `<span class="mn">${d[2]}°</span> <span class="mx">${d[1]}°</span>` : ""}</div>`;
-      if (full || x.t || !d.length) y += [0, 1, 2].map((k) => { const v = s2[k]; return !v || !v.length ? `<div class="cell none">–</div>` : `<div class="cell"><ha-icon icon="${ic(k === 2 && v[0] === "sunny" ? "clear-night" : v[0])}"></ha-icon>${v[1]}°</div>`; }).join("");
-      else y += `<div class="big"><ha-icon icon="${ic(d[0])}"></ha-icon></div>`;
+      if (full || x.t || !d.length) y += [0, 1, 2].map((k) => { const v = s2[k]; return !v || !v.length ? `<div class="cell none">–</div>` : `<div class="cell">${wxSvg(k === 2 && v[0] === "sunny" ? "clear-night" : v[0], 30, "0")}${v[1]}°</div>`; }).join("");
+      else y += `<div class="big">${wxSvg(d[0], 42, "0")}</div>`;
       return `<div class="day">${y}</div>`;
     }).join("");
     e.dg.innerHTML = lab + days;
@@ -2615,4 +2638,4 @@ class NeumorphicEphemerisCard extends HTMLElement {
 customElements.define("neumorphic-ephemeris-card", NeumorphicEphemerisCard);
 window.customCards.push({ type: "neumorphic-ephemeris-card", name: "Éphéméride neumorphique", description: "Date du jour, saint du jour et phase de la lune.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.22.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.22.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
