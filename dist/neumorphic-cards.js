@@ -2697,6 +2697,11 @@ class NeumorphicOpeningsCard extends HTMLElement {
         .t.ok .s { color: var(--acct); }
         .t.open { box-shadow: ${NM.inset}; } .t.open .w { color: #e0902a; box-shadow: ${NM.btn}; } .t.open .s { color: #e0902a; }
         ha-card.dark .t.open .w, ha-card.dark .t.open .s { color: #ffb85d; }
+        .t { position: relative; }
+        .led { position: absolute; top: 7px; right: 9px; width: 12px; height: 12px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light); }
+        .led::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1px 1px 2px var(--c-s2); }
+        .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led) 70%, #fff) 0%, var(--led) 55%, color-mix(in srgb, var(--led) 75%, #000) 100%); }
+        .led.on { box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light), 0 0 8px 1px color-mix(in srgb, var(--led) 28%, transparent); }
         .t.mute { opacity: .75; box-shadow: ${NM.inset}; } .t.mute .w { color: #e0603a; box-shadow: none; } .t.mute .s { color: #e0603a; }
       </style>
       <ha-card class="${c.summary ? "sm" : ""}"></ha-card>`;
@@ -2711,6 +2716,16 @@ class NeumorphicOpeningsCard extends HTMLElement {
     const st = this._hass?.states?.[it.entity], s = st?.state;
     return !st || s === "unavailable" || s === "unknown" ? "mute" : s === "on" || s === "open" ? "open" : "ok";
   }
+  // pile : capteur en % (≤ battery_critical rouge, ≤ battery_low orange, sinon vert) ou binaire (on = faible)
+  _batt(it) {
+    if (!it.battery) return null;
+    const st = this._hass?.states?.[it.battery], c = this._config, v = st?.state;
+    if (!st || v === "unavailable" || v === "unknown") return { color: "", label: "Pile : inconnue" };
+    if (v === "on" || v === "off") return v === "on" ? { color: "#e5484d", label: "Pile faible" } : { color: "#2fbf71", label: "Pile : bonne" };
+    const n = parseFloat(v); if (isNaN(n)) return { color: "", label: "Pile : inconnue" };
+    const crit = Number(c.battery_critical ?? 20), low = Number(c.battery_low ?? 40);
+    return { color: n <= crit ? "#e5484d" : n <= low ? "#ffa000" : "#2fbf71", label: `Pile : ${Math.round(n)} %` };
+  }
   _icons(it) {
     const c = this._config, closed = it.icon ?? c.icon ?? "mdi:window-closed-variant";
     return { ok: closed, open: it.icon_open ?? c.icon_open ?? closed.replace("closed", "open"), mute: "mdi:alert" };
@@ -2720,7 +2735,8 @@ class NeumorphicOpeningsCard extends HTMLElement {
     e.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.classList.toggle("off", !!c.inactive);
     const ks = items.map((it) => this._kind(it));
     const names = items.map((it) => it.name ?? this._hass?.states?.[it.entity]?.attributes?.friendly_name ?? it.entity);
-    const sig = JSON.stringify([ks, names, !!this._hass?.themes?.darkMode]);
+    const bs = items.map((it) => this._batt(it));
+    const sig = JSON.stringify([ks, names, bs, !!this._hass?.themes?.darkMode]);
     if (sig === this._sig) return; this._sig = sig;
     const o = ks.filter((k) => k === "open").length, m = ks.filter((k) => k === "mute").length;
     const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
@@ -2733,10 +2749,10 @@ class NeumorphicOpeningsCard extends HTMLElement {
     const badge = m ? ["Capteur muet", "bad"] : o ? [pl(o, "ouvert"), "warn"] : ["Tout fermé", "ok"];
     const head = c.title === false ? "" : `<div class="gh">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span>${c.title ?? ""}</span><span class="badge ${badge[1]}">${badge[0]}</span></div>`;
     const L = { ok: "Fermé", open: "Ouvert", mute: "Indisponible" };
-    e.innerHTML = head + `<div class="grid">${items.map((it, i) => `<button class="t ${ks[i]}" data-e="${it.entity}"><span class="w"><ha-icon icon="${this._icons(it)[ks[i]]}"></ha-icon></span><span class="tx"><div class="n">${names[i]}</div><div class="s">${L[ks[i]]}</div></span></button>`).join("")}</div>`;
+    e.innerHTML = head + `<div class="grid">${items.map((it, i) => `<button class="t ${ks[i]}" data-e="${it.entity}">${bs[i] ? `<i class="led ${bs[i].color ? "on" : ""}" style="--led:${bs[i].color || "#999"}" title="${bs[i].label}"></i>` : ""}<span class="w"><ha-icon icon="${this._icons(it)[ks[i]]}"></ha-icon></span><span class="tx"><div class="n">${names[i]}</div><div class="s">${L[ks[i]]}</div></span></button>`).join("")}</div>`;
   }
 }
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.24.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.25.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

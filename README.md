@@ -525,6 +525,9 @@ entities:
   - entity: binary_sensor.window_bedroom
     name: Bedroom
     icon: mdi:door-closed         # optional per entity (also icon_open)
+    battery: sensor.window_bedroom_battery  # optional: small LED showing the battery level
+battery_low: 40       # at or below: orange LED (default 40)
+battery_critical: 20  # at or below: red LED (default 20); otherwise green
 ```
 
 Summary bar (counts closed / open / unavailable sensors over all the listed entities):
@@ -537,4 +540,4 @@ entities:
   - binary_sensor.window_bedroom
 ```
 
-A tile is green when the sensor is `off` (closed), orange and recessed when `on` (open), and dimmed with a red mark when it is `unavailable` / `unknown`. Tapping a tile opens the entity's details.
+A tile is green when the sensor is `off` (closed), orange and recessed when `on` (open), and dimmed with a red mark when it is `unavailable` / `unknown`. The battery LED works with a percentage sensor or a binary battery sensor (`on` = low); it stays dark when the value is unknown. Tapping a tile opens the entity's details.
