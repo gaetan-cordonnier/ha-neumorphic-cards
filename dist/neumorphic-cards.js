@@ -950,7 +950,7 @@ class NeumorphicCoverCard extends HTMLElement {
     if (!this._built) return;
     const c = this._config, e = this._els, i = this._info();
     e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
-    e.card.classList.toggle("off", !!c.disabled);
+    e.card.classList.toggle("off", !!c.inactive);
     const open = i.state === "open" || i.state === "opening" || (i.pos !== null && i.pos > 0 && i.state !== "closed");
     const dc = i.a.device_class, pair = COVER_ICONS[dc] || ["mdi:window-shutter", "mdi:window-shutter-open"];
     if (e.ico) { e.ico.setAttribute("icon", c.icon || i.a.icon || pair[open ? 1 : 0]); e.ico.classList.toggle("on", open && i.avail); }

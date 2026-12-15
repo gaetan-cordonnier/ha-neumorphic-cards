@@ -35,7 +35,8 @@ gradient:                           # optional: gradient instead of `color`
   - "#5dffb8"
 height: 40                          # rail thickness in px (default 40)
 readonly: false                     # true: the rail only displays the position
-disabled: false                     # true: card grayed out and inactive (out-of-service cover)
+inactive: false                     # true: card grayed out and not clickable (out-of-service cover)
+                                    # (not `disabled`: Home Assistant reserves that key and hides the card)
 show_icon: true
 show_name: true
 show_state: true                    # state text under the name (with the position when partial)
