@@ -77,8 +77,10 @@ class NeumorphicThermostatCard extends HTMLElement {
         .power.on { background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: var(--nm-power-color, var(--primary-color)); }
         .power.hidden { display: none; }
         .led { position: absolute; top: 25px; right: 27px; width: 16px; height: 16px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.38)), inset -2px -2px 3px var(--nm-light, rgba(255,255,255,.95)), 0 0 0 1px rgba(13,39,80,.06); }
-        .led::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.45), inset -1px -1px 1.5px rgba(255,255,255,.5); transition: background .3s, box-shadow .3s; }
+        .led::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.45), inset -1px -1px 1.5px rgba(255,255,255,.5); transition: background .3s, box-shadow .3s; }
         .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led, #3fb98f) 70%, #fff) 0%, var(--led, #3fb98f) 55%, color-mix(in srgb, var(--led, #3fb98f) 75%, #000) 100%); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.4), inset -1px -1px 1.5px rgba(255,255,255,.35), 0 0 4px 0 color-mix(in srgb, var(--led, #3fb98f) 60%, transparent); }
+        .led::before { content: ""; position: absolute; z-index: 1; top: 3.2px; left: 3.6px; width: 5px; height: 3px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,.95), rgba(255,255,255,0) 75%); transform: rotate(-35deg); opacity: .35; transition: opacity .3s; pointer-events: none; }
+        .led.on::before { opacity: 1; }
         .led.hidden { display: none; }
         .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
         .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
@@ -270,4 +272,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.6.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.6.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
