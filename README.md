@@ -18,6 +18,10 @@ variables and also work without it, thanks to built-in fallback values.
 | Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
 | Maintenance (due date, progress rail, "Done" button; or printer ink levels) | `custom:neumorphic-maintenance-card` |
 | Weather (current conditions, wind / humidity / pressure / UV, daily forecast) | `custom:neumorphic-weather-card` |
+| Vigilance (Météo-France today / tomorrow) | `custom:neumorphic-vigilance-card` |
+| Forecast (hourly strip, morning / afternoon / night grid) | `custom:neumorphic-forecast-card` |
+| Rain in the hour (bars, Météo-France or Open-Meteo) | `custom:neumorphic-rain-card` |
+| Ephemeris (date, saint of the day, moon phase) | `custom:neumorphic-ephemeris-card` |
 | Info (engraved icon, name, entity values, optional script on tap) | `custom:neumorphic-info-card` |
 | Alarm (arming modes, keypad, open sensors; Alarmo compatible) | `custom:neumorphic-alarm-card` |
 | Shutters (several covers, up / stop / down) | `custom:neumorphic-shutters-card` |
@@ -219,6 +223,62 @@ inactive: false
 
 The daily forecast comes from the `weather/subscribe_forecast` subscription (no `weather.get_forecasts` polling).
 Wind, humidity and pressure are engraved in the card, not in recessed wells.
+
+## Weather: compact mode
+
+`neumorphic-weather-card` accepts `compact: true` (no stat row, no daily forecast), `name_from: {entity, attribute}`
+(name taken from an entity, e.g. the city of a GPS sensor) and `rain_risk` (wind and rain chance under the temperature):
+
+```yaml
+type: custom:neumorphic-weather-card
+entity: weather.home
+compact: true
+name_from: { entity: sensor.current_position, attribute: city }
+rain_risk:
+  entity: sensor.home_rain_chance           # used when the current city is `home_city`
+  home_city: Home town
+  position: sensor.current_position         # sensor whose `ville` attribute holds the current city
+  fallback_entity: sensor.forecast_moments  # otherwise, this attribute is used
+  fallback_attribute: risk_position
+```
+
+The info card also accepts `layout: vertical` and `script_data: {...}` (data sent to the script).
+
+## Vigilance
+
+```yaml
+type: custom:neumorphic-vigilance-card
+today: sensor.62_weather_alert          # Météo-France sensor (state green / yellow / orange / red, one attribute per phenomenon)
+tomorrow: sensor.vigilance_tomorrow     # optional: `phenomenes` attribute ({name: 1..4})
+region: Pas-de-Calais
+```
+
+## Forecast
+
+```yaml
+type: custom:neumorphic-forecast-card
+entity: sensor.forecast_moments
+hours: hours_home      # attribute: [[hour, condition, temperature, next_day], ...]
+days: home             # attribute: [{j, t, s: [[condition, temp] x3], d: [condition, max, min]}, ...]
+```
+
+## Rain in the hour
+
+```yaml
+type: custom:neumorphic-rain-card
+forecast: sensor.home_next_rain         # Météo-France `1_hour_forecast`
+position: sensor.current_position       # optional: GPS sensor
+home_city: Home town
+fallback: sensor.rain_position          # optional: Open-Meteo (`heures`, `mm`) when away from home
+```
+
+## Ephemeris
+
+```yaml
+type: custom:neumorphic-ephemeris-card
+moon: sensor.moon_phase
+saint: sensor.saint_of_the_day
+```
 
 ## Info
 
