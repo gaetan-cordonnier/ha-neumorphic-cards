@@ -1,139 +1,152 @@
 # Neumorphic Cards
 
-Cartes Lovelace neumorphiques pour Home Assistant, pensées pour accompagner le thème
-[ha-neumorphic-theme](https://github.com/gaetan-cordonnier/ha-neumorphic-theme) (elles utilisent ses variables
-`--nm-*` et fonctionnent aussi sans, avec des valeurs par défaut).
+Neumorphic Lovelace cards for Home Assistant, designed to go with the
+[ha-neumorphic-theme](https://github.com/gaetan-cordonnier/ha-neumorphic-theme). They use its `--nm-*`
+variables and also work without it, thanks to built-in fallback values.
 
-## Cartes
+## Cards
 
-| Carte | Type |
+| Card | Type |
 |---|---|
-| Thermostat rotatif (gorge creusée, bouton en relief, repère) | `custom:neumorphic-thermostat-card` |
-| Jauges verticales en pilule (rail creux, dégradé) | `custom:neumorphic-gauge-card` |
-| Jauge horizontale (rail creux, dégradé, poignée en relief) | `custom:neumorphic-slider-card` |
-| Interrupteur (rail creux rempli, poignée en relief) | `custom:neumorphic-switch-card` |
+| Rotary thermostat (carved groove, raised knob, marker) | `custom:neumorphic-thermostat-card` |
+| Vertical pill gauges (recessed rail, gradient) | `custom:neumorphic-gauge-card` |
+| Horizontal gauge (recessed rail, gradient, raised handle) | `custom:neumorphic-slider-card` |
+| Switch (filled recessed rail, raised knob with optional icon) | `custom:neumorphic-switch-card` |
 
-<p align="center"><img src="docs/thermostat-light.png" alt="Carte thermostat, thème clair" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Carte thermostat, thème sombre" width="280"></p>
+<p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
 ## Installation (HACS)
 
-1. HACS → ⋮ → *Dépôts personnalisés* → URL de ce dépôt, catégorie **Tableau de bord**.
-2. Installer « Neumorphic Cards », puis recharger la page.
+1. HACS → ⋮ → *Custom repositories* → URL of this repository, category **Dashboard**.
+2. Install "Neumorphic Cards", then reload the page.
 
 ## Thermostat
 
 ```yaml
 type: custom:neumorphic-thermostat-card
-entity: climate.salon
-name: Salon          # facultatif
-preset_labels:      # textes des boutons (par défaut : « Manuel » puis les préréglages de l'appareil)
-  manual: Manuel
-  program: Programme
-presets: [manual, program]   # facultatif : boutons affichés, dans cet ordre
-                    # « manual » = en marche sans préréglage ; les autres viennent de l'appareil (eco, program…)
-show_power: true    # bouton rond marche/arrêt en haut à gauche
-on_mode: heat_cool  # mode HVAC activé par le bouton marche (par défaut : le premier mode non « off »)
-show_modes: false   # boutons de mode HVAC (off / heat_cool…), masqués par défaut
-mode_labels: {}     # textes de ces boutons si affichés
-color: "#ffc107"     # couleur de l'arc (sinon couleur primaire du thème)
-gradient:           # facultatif : dégradé le long de l'arc (remplace « color »), 2 couleurs ou plus
-  - "#5dffb8"       # début (minimum)
+entity: climate.living_room
+name: Living room   # optional
+preset_labels:      # button texts (default: "Manual", then the device presets)
+  manual: Manual
+  program: Program
+presets: [manual, program]   # optional: buttons shown, in this order
+                    # "manual" = on without a preset; the others come from the device (eco, program...)
+show_power: true    # round on/off button, top left
+on_mode: heat_cool  # HVAC mode set by the power button (default: the first mode other than "off")
+show_modes: false   # HVAC mode buttons (off / heat_cool...), hidden by default
+mode_labels: {}     # texts of those buttons when shown
+color: "#ffc107"     # arc color (otherwise the theme's primary color)
+gradient:           # optional: gradient along the arc (replaces "color"), 2 colors or more
+  - "#5dffb8"       # start (minimum)
   - "#e6e96f"
-  - "#ff4fb0"       # milieu
+  - "#ff4fb0"       # middle
   - "#e6e96f"
-  - "#5dffb8"       # fin (maximum)
-show_led: true      # LED de fonctionnement en haut à droite (éteinte à l'arrêt)
-led_colors:         # couleur de la LED selon le mode (valeurs par défaut)
-  program: "#e5484d"   # rouge
-  manual: "#2fbf71"    # vert
+  - "#5dffb8"       # end (maximum)
+show_led: true      # running LED, top right (off when the device is off)
+led_colors:         # LED color per mode (default values)
+  program: "#e5484d"   # red
+  manual: "#2fbf71"    # green
   eco: "#ffa000"       # orange
 ```
 
-Faire glisser l'arc ou utiliser − / + ; la consigne est envoyée après un court délai.
+Drag the arc or use − / +; the target temperature is sent after a short delay.
 
-## Jauges verticales
+## Vertical gauges
 
-<p align="center"><img src="docs/gauges-light.png" alt="Jauges verticales, thème clair" width="330"> &nbsp; <img src="docs/gauges-dark.png" alt="Jauges verticales, thème sombre" width="330"></p>
+<p align="center"><img src="docs/gauges-light.png" alt="Vertical gauges, light theme" width="330"> &nbsp; <img src="docs/gauges-dark.png" alt="Vertical gauges, dark theme" width="330"></p>
 
 ```yaml
 type: custom:neumorphic-gauge-card
-title: Batteries            # facultatif
-height: 170                 # hauteur des rails en px (défaut 170)
-gradient:                   # facultatif : dégradé du bas (minimum) vers le haut (maximum)
+title: Batteries            # optional
+height: 170                 # rail height in px (default 170)
+gradient:                   # optional: gradient from the bottom (minimum) to the top (maximum)
   - "#5dffb8"
   - "#e6e96f"
   - "#ff4fb0"
   - "#e6e96f"
   - "#5dffb8"
-min: 0                      # défauts communs, modifiables par entité
+min: 0                      # shared defaults, overridable per entity
 max: 100
 entities:
-  - sensor.telephone_battery
-  - entity: sensor.tablette_battery
-    name: Tablette          # facultatif (sinon le nom de l'entité)
-    color: "#4caf50"        # couleur unie pour cette jauge (au lieu du dégradé)
-    gradient: [...]         # ou un dégradé propre à cette jauge
-    unit: "%"               # facultatif
-    icon: mdi:tablet        # facultatif, affiché sous la jauge
-  - entity: number.charge_cible   # un number / input_number se règle en faisant glisser la jauge
+  - sensor.phone_battery
+  - entity: sensor.tablet_battery
+    name: Tablet            # optional (otherwise the entity name)
+    color: "#4caf50"        # solid color for this gauge (instead of the gradient)
+    gradient: [...]         # or a gradient specific to this gauge
+    unit: "%"               # optional
+    icon: mdi:tablet        # optional, shown under the gauge
+  - entity: number.target_charge   # a number / input_number is set by dragging the gauge
     min: 20
     max: 100
     step: 5
-show_value: true            # valeur au-dessus de chaque jauge
-show_name: true             # nom sous chaque jauge
-show_ticks: true            # petits repères le long du rail (false pour les masquer)
-show_knob: true             # poignée ronde en relief au bout du remplissage (false pour la masquer)
-readonly: false             # true : aucune jauge réglable
+show_value: true            # value above each gauge
+show_name: true             # name under each gauge
+show_ticks: true            # small marks along the rail (false to hide them)
+show_knob: true             # round raised handle at the end of the fill (false to hide it)
+readonly: false             # true: no adjustable gauge
 ```
 
-Le remplissage prend les couleurs du dégradé selon la position le long du rail (les valeurs faibles restent dans les couleurs du bas). Les graduations et la poignée sont identiques à celles de la jauge horizontale et se désactivent séparément (`show_ticks`, `show_knob`). Les entités `number` et `input_number` sont réglables au doigt ou à la souris ; les capteurs sont en lecture seule.
+The fill takes the gradient colors according to the position along the rail (low values stay in the bottom
+colors). The ticks and the handle are the same as on the horizontal gauge and can be turned off separately
+(`show_ticks`, `show_knob`). `number` and `input_number` entities can be set by finger or mouse; sensors are
+read-only.
 
-## Jauge horizontale
+## Horizontal gauge
 
-<p align="center"><img src="docs/sliders-light.png" alt="Jauge horizontale, thème clair" width="330"> &nbsp; <img src="docs/sliders-dark.png" alt="Jauge horizontale, thème sombre" width="330"></p>
+<p align="center"><img src="docs/sliders-light.png" alt="Horizontal gauge, light theme" width="330"> &nbsp; <img src="docs/sliders-dark.png" alt="Horizontal gauge, dark theme" width="330"></p>
 
 ```yaml
 type: custom:neumorphic-slider-card
-entity: number.charge_cible   # ou une liste `entities:` (une jauge par ligne)
-name: Charge cible            # facultatif ; icône facultative : icon: mdi:battery-charging
-title: Recharge               # facultatif, titre de la carte
-gradient:                     # facultatif : dégradé de la gauche (minimum) vers la droite (maximum)
+entity: number.target_charge  # or an `entities:` list (one gauge per row)
+name: Target charge           # optional; optional icon: icon: mdi:battery-charging
+title: Charging               # optional, card title
+gradient:                     # optional: gradient from the left (minimum) to the right (maximum)
   - "#5dffb8"
   - "#e6e96f"
   - "#ff4fb0"
-color: "#3fb98f"              # couleur unie si pas de dégradé
+color: "#3fb98f"              # solid color when there is no gradient
 min: 0
 max: 100
 step: 5
-height: 44                    # hauteur du rail en px (défaut 44)
+height: 44                    # rail height in px (default 44)
 show_name: true
-show_value: true              # valeur dans le remplissage
-show_max: true                # valeur maximale à droite du rail
-show_ticks: true              # petits repères (false pour les masquer)
-show_knob: true               # poignée ronde en relief (false pour la masquer)
+show_value: true              # value inside the fill
+show_max: true                # maximum value to the right of the rail
+show_ticks: true              # small marks (false to hide them)
+show_knob: true               # round raised handle (false to hide it)
 readonly: false
 ```
 
-La poignée se fait glisser au doigt ou à la souris pour les entités `number` / `input_number` ; la valeur est envoyée au relâchement. Le texte des cartes utilise `--secondary-text-color` (le gris de l'en-tête du thème).
+Drag the handle by finger or mouse for `number` / `input_number` entities; the value is sent on release.
+The card text uses `--secondary-text-color` (the gray of the theme's header).
 
-## Interrupteur
+## Switch
 
-<p align="center"><img src="docs/switch-light.png" alt="Interrupteur, thème clair" width="330"> &nbsp; <img src="docs/switch-dark.png" alt="Interrupteur, thème sombre" width="330"></p>
+<p align="center"><img src="docs/switch-light.png" alt="Switch, light theme" width="330"> &nbsp; <img src="docs/switch-dark.png" alt="Switch, dark theme" width="330"></p>
 
 ```yaml
 type: custom:neumorphic-switch-card
-entity: switch.borne            # switch, input_boolean, light, fan…
-name: Borne activée             # facultatif
-icon: mdi:ev-station            # facultatif (sinon l'icône de l'état de l'entité)
-color: "#5dffb8"                # couleur du rail allumé (défaut : #5dffb8, comme les jauges)
-gradient:                       # facultatif : dégradé à la place de `color`
+entity: switch.charger          # switch, input_boolean, light, fan...
+name: Charger enabled           # optional
+icon: mdi:ev-station            # optional (otherwise the entity's state icon)
+color: "#5dffb8"                # color of the lit rail (default: #5dffb8, like the gauges)
+gradient:                       # optional: gradient instead of `color`
   - "#5dffb8"
   - "#e6e96f"
-width: 56                       # taille du toggle en px (défaut 56 × 32, comme un toggle classique)
+width: 56                       # toggle size in px (default 56 x 32, like a standard toggle)
 height: 32
 show_icon: true
 show_name: true
-show_state: true                # « Activé » / « Désactivé » sous le nom
+show_state: true                # state text under the name
+knob_icon: mdi:power            # optional, no icon by default: icon inside the knob (gray when off)
+knob_icon_off: mdi:power-off    # optional, default `knob_icon`: knob icon when off
 ```
 
-Le toggle est à droite du nom, au format d'un interrupteur classique. Un appui n'importe où sur la carte bascule l'entité ; on peut aussi faire glisser la poignée.
+The toggle sits to the right of the name, in the format of a standard switch. The knob is 2 px taller than the
+rail and carries a pronounced raised shadow. A tap anywhere on the card toggles the entity; the knob can also be
+dragged.
+
+When the switch is on, the knob icon takes the rail color at the knob's position (with `gradient`, the gradient
+hue at that position). If only `knob_icon_off` is set, the knob shows no icon when the switch is on. Use plain
+color values (hex, `rgb()`) in `gradient`: a CSS variable such as `var(--x)` works on the rail but not for the
+knob icon color.

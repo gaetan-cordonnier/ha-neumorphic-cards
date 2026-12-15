@@ -693,12 +693,13 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _dims() {
     const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
-    // P : marge du remplissage dans le rail ; le bouton (R + 2E) dépasse de E px du rail
-    return { Wd, R, P: 2, E: 1, K: R + 2 };
+    // P : marge du remplissage ; K : diamètre de la poignée (2px de plus que le rail, centrée) ; T : décalage de la poignée sur le rail
+    const K = R + 2;
+    return { Wd, R, P: 2, K, T: (R - K) / 2 };
   }
 
   _render() {
-    const { Wd, R, P, E, K } = this._dims();
+    const { Wd, R, P, K, T } = this._dims();
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
@@ -718,14 +719,15 @@ class NeumorphicSwitchCard extends HTMLElement {
         .rail { position: absolute; inset: 0; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; overflow: hidden; }
         .fill { position: absolute; left: ${P}px; top: ${P}px; bottom: ${P}px; width: 0; border-radius: ${(R - 2 * P) / 2}px; overflow: hidden; transition: width .25s ease; box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--c-light) 50%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; width: ${Wd - 2 * P}px; }
-        .knob { position: absolute; top: ${-E}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -2px -2px 4px color-mix(in srgb, var(--c-light) 90%, transparent), 2px 2px 4px var(--c-s2); transition: transform .25s ease; pointer-events: none; }
+        .knob { display: flex; align-items: center; justify-content: center; --mdc-icon-size: ${Math.round(K * 0.53)}px; color: var(--secondary-text-color); position: absolute; top: ${T}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -3px -3px 6px color-mix(in srgb, var(--c-light) 95%, transparent), 4px 5px 9px var(--c-s1), 1px 1px 2px var(--c-s2); transition: transform .25s ease, color .3s; pointer-events: none; }
+        .knob.on { color: var(--nm-switch-icon, color-mix(in srgb, var(--kn-color, var(--sw-color)) 70%, #0f8f64)); }
         .box.drag .fill, .box.drag .knob { transition: none; }
       </style>
       <ha-card>
         <div class="head">
           ${this._config.show_icon ? `<span class="ico"></span>` : ""}
           <div class="txt">${this._config.show_name ? `<span class="name"></span>` : ""}${this._config.show_state ? `<span class="state"></span>` : ""}</div>
-          <div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="knob"></div></div>
+          <div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="knob">${this._config.knob_icon || this._config.knob_icon_off ? `<ha-icon></ha-icon>` : ""}</div></div>
         </div>
       </ha-card>`;
     this._els = { card: this.shadowRoot.querySelector("ha-card"), box: this.shadowRoot.querySelector(".box"), ico: this.shadowRoot.querySelector(".ico") };
@@ -742,7 +744,7 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _update() {
     const h = this._hass, c = this._config, st = h.states?.[c.entity];
-    const { Wd, P, E, K } = this._dims();
+    const { Wd, P, K, T } = this._dims();
     this._els.card.classList.toggle("dark", !!h.themes?.darkMode);
     const color = c.color || "#5dffb8";
     const grad = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : null;
@@ -750,10 +752,19 @@ class NeumorphicSwitchCard extends HTMLElement {
     const avail = !!st && st.state !== "unavailable";
     this._els.card.classList.toggle("na", !avail);
     const on = this._on();
-    const maxX = Wd + E - K;
-    const x = this._dragX != null ? Math.min(maxX, Math.max(-E, this._dragX - K / 2)) : (on ? maxX : -E);
+    const maxX = Wd - K - T;
+    const x = this._dragX != null ? Math.min(maxX, Math.max(T, this._dragX - K / 2)) : (on ? maxX : T);
     this.shadowRoot.querySelector(".fill").style.width = (on || this._dragX != null ? Math.max(0, x + K / 2 - P) : 0) + "px";
-    this.shadowRoot.querySelector(".knob").style.transform = `translateX(${x}px)`;
+    const knob = this.shadowRoot.querySelector(".knob");
+    knob.style.transform = `translateX(${x}px)`;
+    knob.classList.toggle("on", on);
+    // couleur de l'icône : celle du dégradé sous la poignée (couleur unie sinon)
+    if (grad) {
+      const [r, g, b] = gradAt(grad.map(parseColor), (x + K / 2 - P) / Math.max(1, Wd - 2 * P));
+      knob.style.setProperty("--kn-color", `rgb(${r},${g},${b})`);
+    } else knob.style.removeProperty("--kn-color");
+    const kic = knob.firstElementChild, kname = on ? c.knob_icon : (c.knob_icon_off ?? c.knob_icon);
+    if (kic) { kic.style.display = kname ? "" : "none"; if (kname) kic.setAttribute("icon", kname); }
     this.shadowRoot.querySelector(".gl").style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : color;
     const nm = this.shadowRoot.querySelector(".name");
     if (nm) nm.textContent = c.name ?? st?.attributes?.friendly_name ?? c.entity;
@@ -825,4 +836,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.12.3 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.13.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

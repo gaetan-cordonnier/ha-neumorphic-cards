@@ -36,7 +36,7 @@ La CI (`.github/workflows/validate.yml`) lance `check_cards.py`. Il n'existe pas
 - Gérer `unavailable`, `unknown` et l'absence de `hass` au premier rendu sans exception.
 - Les valeurs réglables sont envoyées au relâchement ou après un court délai, jamais à chaque mouvement du pointeur.
 - Exemples du README : entités fictives, aucune entité de l'instance de l'auteur.
-- Version : portée uniquement par le `console.info` final du fichier JS (actuellement 0.12.3). Aucun tag Git n'existe encore.
+- Version : portée uniquement par le `console.info` final du fichier JS (actuellement 0.13.0). Aucun tag Git n'existe encore.
 - Commits en français, format `feat:`, `fix:`, `docs:`, avec la version en fin de message pour les évolutions de cartes (`; v0.13.0`).
 
 ## Tokens et thème voisin
