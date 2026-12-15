@@ -24,5 +24,5 @@ if to_main:
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "ask",
-        "permissionDecisionReason": "Branche main : les développements se font sur develop, main ne reçoit que des fonctionnalités testées et validées. Confirmer.",
+        "permissionDecisionReason": "Branche main : les développements se font sur develop ; le merge vers main se fait sur demande explicite. Confirmer.",
     }}))

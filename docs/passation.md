@@ -28,7 +28,7 @@ node --check dist/neumorphic-cards.js
 
 ## Décisions prises
 
-- Nouveaux développements sur `develop`. `main` ne reçoit que des fonctionnalités testées et validées par l'auteur sur son instance. Le hook `guard_commit.py` demande confirmation pour tout commit ou push sur `main`.
+- Nouveaux développements sur `develop`. Le merge vers `main` se fait sur demande explicite de l'auteur, sans validation préalable sur son instance exigée. Le hook `guard_commit.py` demande confirmation pour tout commit ou push sur `main`.
 - Avant de coder une nouvelle carte ou un changement de rendu : produire un aperçu avec la skill `/preview` (page HTML avec un faux `hass`), le faire valider, puis coder.
 - Chaque `var(--nm-xxx, repli)` garde un repli. Les exemples du README utilisent des entités fictives.
 - Les valeurs réglables sont envoyées au relâchement ou après un court délai.

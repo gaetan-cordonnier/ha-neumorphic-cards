@@ -16,7 +16,7 @@ Au démarrage d'une session, lire aussi `docs/passation.md` (contexte, décision
 ## Flux de travail
 
 - Les nouveaux développements se font sur la branche `develop` (créée depuis `main`). Ne pas coder directement sur `main`.
-- `main` ne reçoit une fonctionnalité qu'une fois testée et validée par l'utilisateur sur son instance Home Assistant. Merge de `develop` vers `main` seulement sur demande explicite. Le hook `guard_commit.py` demande confirmation pour tout commit ou push sur `main`.
+- Merge de `develop` vers `main` seulement sur demande explicite de l'utilisateur (pas de validation préalable sur son instance exigée). Le hook `guard_commit.py` demande confirmation pour tout commit ou push sur `main`.
 - Avant d'écrire le code d'une nouvelle fonctionnalité ou d'un changement visuel : produire un aperçu du rendu (skill `/preview`), le présenter à l'utilisateur et attendre sa validation. Aucun code de production avant ce feu vert. Si l'aperçu est refusé ou modifié, le refaire.
 
 ## Commandes
@@ -53,4 +53,4 @@ Les cartes utilisent des tokens que le thème ne génère pas : `nm-power-color`
 | `skills/add-card` | Ajout d'une carte selon le patron existant |
 | `skills/sync-tokens` | Alignement des tokens avec le thème |
 | `skills/preview` | Aperçu visuel à valider avant tout code |
-| `skills/release` | Release HACS : merge `develop` vers `main` après validation (invocation manuelle uniquement) |
+| `skills/release` | Release HACS : merge `develop` vers `main` sur demande explicite (invocation manuelle uniquement) |
