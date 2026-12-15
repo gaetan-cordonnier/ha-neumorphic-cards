@@ -10,6 +10,7 @@ Cartes Lovelace neumorphiques pour Home Assistant, pensées pour accompagner le 
 |---|---|
 | Thermostat rotatif (gorge creusée, bouton en relief, repère) | `custom:neumorphic-thermostat-card` |
 | Jauges verticales en pilule (rail creux, dégradé) | `custom:neumorphic-gauge-card` |
+| Jauge horizontale (rail creux, dégradé, poignée en relief) | `custom:neumorphic-slider-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Carte thermostat, thème clair" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Carte thermostat, thème sombre" width="280"></p>
 
@@ -81,3 +82,30 @@ readonly: false             # true : aucune jauge réglable
 ```
 
 Le remplissage prend les couleurs du dégradé selon la position le long du rail (les valeurs faibles restent dans les couleurs du bas). Les entités `number` et `input_number` sont réglables au doigt ou à la souris ; les capteurs sont en lecture seule.
+
+## Jauge horizontale
+
+<p align="center"><img src="docs/sliders-light.png" alt="Jauge horizontale, thème clair" width="330"> &nbsp; <img src="docs/sliders-dark.png" alt="Jauge horizontale, thème sombre" width="330"></p>
+
+```yaml
+type: custom:neumorphic-slider-card
+entity: number.charge_cible   # ou une liste `entities:` (une jauge par ligne)
+name: Charge cible            # facultatif ; icône facultative : icon: mdi:battery-charging
+title: Recharge               # facultatif, titre de la carte
+gradient:                     # facultatif : dégradé de la gauche (minimum) vers la droite (maximum)
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+color: "#3fb98f"              # couleur unie si pas de dégradé
+min: 0
+max: 100
+step: 5
+height: 44                    # hauteur du rail en px (défaut 44)
+show_name: true
+show_value: true              # valeur dans le remplissage
+show_max: true                # valeur maximale à droite du rail
+show_ticks: true              # petits repères
+readonly: false
+```
+
+La poignée se fait glisser au doigt ou à la souris pour les entités `number` / `input_number` ; la valeur est envoyée au relâchement. Le texte des cartes utilise `--secondary-text-color` (le gris de l'en-tête du thème).
