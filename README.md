@@ -303,6 +303,7 @@ entity: alarm_control_panel.home        # required (Alarmo or any alarm_control_
 name: Alarm                             # optional
 modes: [armed_away, armed_night, armed_vacation]   # also armed_home, armed_custom_bypass
 show_keypad: true                       # keypad shown only if the entity requires a code
+keypad_always: false                    # true: keypad always shown, even if no code is required
 readonly: false
 color: "#5dffb8"
 inactive: false

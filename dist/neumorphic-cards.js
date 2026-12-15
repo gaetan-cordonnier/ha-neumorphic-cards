@@ -2189,7 +2189,7 @@ class NeumorphicAlarmCard extends HTMLElement {
     e.badge.textContent = s === "triggered" ? "Alerte" : armed ? "Armée" : s === "disarmed" ? (open.length ? "Non prête" : "Prête") : "…";
     e.badge.className = "badge " + (s === "triggered" ? "bad" : armed || (s === "disarmed" && !open.length) ? "ok" : "");
     this.shadowRoot.querySelectorAll(".m").forEach((b) => { const m = b.dataset.m; b.classList.toggle("on", m === s || (m === "disarmed" && s === "disarmed")); });
-    const hasCode = !!a.code_format && c.show_keypad !== false;
+    const hasCode = (!!a.code_format || !!c.keypad_always) && c.show_keypad !== false;
     e.code.hidden = e.pad.hidden = !hasCode;
     e.code.classList.toggle("need", !!this._need);
     e.code.textContent = this._need ? "Saisissez le code" : (this._code ? "●".repeat(this._code.length).split("").join(" ") : "Code");
@@ -2638,4 +2638,4 @@ class NeumorphicEphemerisCard extends HTMLElement {
 customElements.define("neumorphic-ephemeris-card", NeumorphicEphemerisCard);
 window.customCards.push({ type: "neumorphic-ephemeris-card", name: "Éphéméride neumorphique", description: "Date du jour, saint du jour et phase de la lune.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.22.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.23.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
