@@ -125,15 +125,15 @@ type: custom:neumorphic-switch-card
 entity: switch.borne            # switch, input_boolean, light, fan…
 name: Borne activée             # facultatif
 icon: mdi:ev-station            # facultatif (sinon l'icône de l'état de l'entité)
-color: "#3fb98f"                # couleur du rail allumé (défaut : couleur principale du thème)
+color: "#5dffb8"                # couleur du rail allumé (défaut : #5dffb8, comme les jauges)
 gradient:                       # facultatif : dégradé à la place de `color`
   - "#5dffb8"
   - "#e6e96f"
-  - "#ff4fb0"
-height: 44                      # hauteur du rail en px (défaut 44)
+width: 56                       # taille du toggle en px (défaut 56 × 32, comme un toggle classique)
+height: 32
 show_icon: true
 show_name: true
 show_state: true                # « Activé » / « Désactivé » sous le nom
 ```
 
-Un appui n'importe où sur le rail bascule l'entité ; on peut aussi faire glisser la poignée. Quand l'entité est allumée, le rail est rempli jusqu'à la poignée, placée à droite.
+Le toggle est à droite du nom, au format d'un interrupteur classique. Un appui n'importe où sur la carte bascule l'entité ; on peut aussi faire glisser la poignée.
