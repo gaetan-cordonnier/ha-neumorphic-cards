@@ -4,7 +4,7 @@ description: Prépare une release HACS des cartes (version, contrôles, tag, not
 disable-model-invocation: true
 ---
 
-1. `git status` propre, branche `main`.
+1. `git status` propre, travail sur `develop`, fonctionnalités confirmées testées et validées par l'utilisateur. Le merge `develop` vers `main` (`--ff-only` si possible) n'a lieu qu'après son accord explicite.
 2. `python3 scripts/check_cards.py` doit afficher OK.
 3. La version est portée par le `console.info` final de `dist/neumorphic-cards.js`. Proposer le numéro suivant (mineure pour une carte ou une option, correctif pour un bug) et le modifier après accord.
 4. Lire `git log` depuis le dernier tag (`git describe --tags --abbrev=0`, il n'existe pas de tag aujourd'hui : la première release devra couvrir tout l'historique, dernière version annoncée 0.12.1) et rédiger les notes en français.
