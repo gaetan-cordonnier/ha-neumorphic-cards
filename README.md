@@ -55,7 +55,8 @@ the three buttons. Position 0 is closed and 100 is open.
 type: custom:neumorphic-dishwasher-card
 name: Dishwasher                          # optional
 program: select.dishwasher_programs       # required: select of the programs
-delay: select.dishwasher_start_in         # select of the delayed start (e.g. "0:00" ... "19:30")
+delay: select.dishwasher_start_in         # select of the appliance delay (e.g. "0:00" ... "19:30"); ignored if `start_time` is set
+start_time: input_datetime.dishwasher_start_time # time of day of the "Delayed" start (rail from 00:00 to 23:30, step 30 min)
 extra_dry: switch.dishwasher_extra_dry    # optional toggle
 operation_state: sensor.dishwasher_operation_state   # Ready / Run / Pause / DelayedStart / Finished...
 remaining_time: sensor.dishwasher_remaining_time     # timestamp sensor
@@ -64,10 +65,9 @@ door: binary_sensor.dishwasher_door       # on = open: Start is disabled
 energy: sensor.dishwasher_energy          # estimate, percent
 water: sensor.dishwasher_water            # estimate, percent
 start_mode: input_select.dishwasher_start_mode   # options such as None / Now / Smart / Delayed
-smart_time: input_datetime.dishwasher_smart_time # time shown in the "Smart" mode
 start_button: button.dishwasher_start_pause      # start, pause and resume
 stop_button: button.dishwasher_stop
-start_script: script.dishwasher_start_now        # run by Start in the "Now" mode
+start_script: script.dishwasher_start            # run by Start in the "Now" mode (data `differe: false`) and "Delayed" mode (`differe: true`)
 smart_script: script.dishwasher_start_smart      # run by Start in the "Smart" mode
 salt_alert: input_boolean.dishwasher_salt_low    # optional badge when on
 rinse_alert: input_boolean.dishwasher_rinse_low  # optional badge when on
@@ -86,9 +86,10 @@ inactive: false                           # true: card grayed out and not clicka
 Every entity except `program` is optional; the matching section is hidden when it is missing. The programs come
 from the options of the `program` select (Bosch / Home Connect names such as `Eco50` or `Quick65` get a short
 label). Picking a program, a start mode or a delay sends it to the entity; the delay is sent on release of the rail.
-Start depends on the start mode (`start_mode` values compared in lowercase): "maintenant" runs `start_script`,
-"intelligent" runs `smart_script`, "différé" and any other case press `start_button` (the delay having been set
-on the select); "aucun" disables Start. Without `start_mode`, Start presses `start_button`. While a cycle runs,
+Start depends on the start mode (`start_mode` values compared in lowercase): "maintenant" calls `start_script` with
+`differe: false`, "intelligent" calls `smart_script`, "différé" calls `start_script` with `differe: true` when
+`start_time` is set (otherwise it presses `start_button`, the appliance delay having been set on the `delay`
+select); "aucun" disables Start. Without `start_mode`, Start presses `start_button`. While a cycle runs,
 the programs are locked, the gradient progress bar replaces the start section, and the button becomes Pause /
 Resume, with Stop next to it. The mode names in the `start_mode` select are matched in French (Aucun, Maintenant,
 Intelligent, Différé).

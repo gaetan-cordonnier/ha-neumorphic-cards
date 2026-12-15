@@ -1141,10 +1141,9 @@ class NeumorphicDishwasherCard extends HTMLElement {
           <div class="box" data-r="prog"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div></div>
         <div class="depart">
           <div class="sec">Départ</div><div class="seg"></div>
-          <div class="differe" hidden><div class="line"><span>Démarre dans</span><span class="v"></span></div>
+          <div class="differe" hidden><div class="line"><span class="dl">Démarre dans</span><span class="v"></span></div>
             <div class="box" data-r="delay"><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div>
             <div class="hint">La valeur est envoyée au relâchement.</div></div>
-          <div class="smart" hidden><div class="line"><span>Heure de départ</span><label class="chip"><span class="tv"></span><input type="time"></label></div></div>
         </div>
         <div class="opt" hidden><span>Séchage renforcé</span><button class="tg" aria-label="Séchage renforcé"><i></i><b></b></button></div>
         <div class="est" hidden><div class="sec">Consommation estimée</div><div class="mini"></div></div>
@@ -1152,12 +1151,11 @@ class NeumorphicDishwasherCard extends HTMLElement {
       </ha-card>`;
     const q = (s) => this.shadowRoot.querySelector(s);
     this._e = { card: q("ha-card"), ico: q(".ico"), name: q(".name"), state: q(".state"), badges: q(".badges"), grid: q(".grid"), avance: q(".avance"), depart: q(".depart"),
-      seg: q(".seg"), differe: q(".differe"), smart: q(".smart"), tv: q(".tv"), time: q(".chip input"), opt: q(".opt"), tg: q(".tg"), est: q(".est"), mini: q(".mini"), main: q(".main"), stop: q(".stop"),
+      seg: q(".seg"), differe: q(".differe"), dl: q(".dl"), opt: q(".opt"), tg: q(".tg"), est: q(".est"), mini: q(".mini"), main: q(".main"), stop: q(".stop"),
       prog: q('[data-r="prog"]'), delay: q('[data-r="delay"]'), dline: q(".differe .v") };
     const e = this._e;
     e.grid.addEventListener("click", (ev) => { const b = ev.target.closest(".pill"); if (b) this._call("select", "select_option", c.program, { option: b.dataset.o }); });
     e.seg.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && c.start_mode) this._call("input_select", "select_option", c.start_mode, { option: b.dataset.o }); });
-    e.time.addEventListener("change", () => { if (c.smart_time && e.time.value) this._call("input_datetime", "set_datetime", c.smart_time, { time: e.time.value.length === 5 ? e.time.value + ":00" : e.time.value }); });
     e.tg.addEventListener("click", () => c.extra_dry && this._call("switch", "toggle", c.extra_dry));
     e.main.addEventListener("click", () => this._main());
     e.stop.addEventListener("click", () => c.stop_button && this._call("button", "press", c.stop_button));
@@ -1187,13 +1185,23 @@ class NeumorphicDishwasherCard extends HTMLElement {
   _main() {
     const c = this._config, i = this._info();
     if (i.active) { this._call("button", "press", c.start_button); return; }
-    const m = this._mode();
-    if (m === "maintenant" && c.start_script) this._call("script", "turn_on", c.start_script);
-    else if (m === "intelligent" && c.smart_script) this._call("script", "turn_on", c.smart_script);
+    const m = this._mode(), run = (id, data) => this._hass?.callService("script", String(id).split(".").pop(), data || {});
+    if (m === "maintenant" && c.start_script) run(c.start_script, { differe: false });
+    else if (m === "intelligent" && c.smart_script) run(c.smart_script);
+    else if (m === "différé" && c.start_time && c.start_script) run(c.start_script, { differe: true });
     else if (c.start_button) this._call("button", "press", c.start_button);
   }
 
-  _dOpts() { return this._st(this._config.delay)?.attributes?.options || []; }
+  _dOpts() {
+    if (this._config.start_time) { const o = []; for (let h = 0; h < 24; h++) { o.push(String(h).padStart(2, "0") + ":00"); o.push(String(h).padStart(2, "0") + ":30"); } return o; }
+    return this._st(this._config.delay)?.attributes?.options || [];
+  }
+  _dFmt(o) { return this._config.start_time ? o : dwDelay(o); }
+  _dCur() {
+    const c = this._config;
+    if (c.start_time) { const t = String(this._val(c.start_time) ?? "22:00:00"), h = Number(t.slice(0, 2)), m = Number(t.slice(3, 5)); const r = Math.round((h * 60 + m) / 30) % 48; return String(Math.floor(r / 2)).padStart(2, "0") + (r % 2 ? ":30" : ":00"); }
+    return this._val(c.delay);
+  }
 
   _update() {
     if (!this._built) return;
@@ -1213,7 +1221,8 @@ class NeumorphicDishwasherCard extends HTMLElement {
       const end = new Date(Date.parse(rem)).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
       txt = `${prog ? prog + " · " : ""}reste ${dwDuration(remMin)} · fin vers ${end}`;
     } else if (!i.active && mode === "différé" && opts.length) {
-      const dv = this._val(c.delay); if (dv && dv !== "0:00") txt += ` · départ différé dans ${dwDelay(dv)}`;
+      if (c.start_time) txt += ` · départ à ${this._dCur()}`;
+      else { const dv = this._val(c.delay); if (dv && dv !== "0:00") txt += ` · départ différé dans ${dwDelay(dv)}`; }
     }
     e.state.textContent = txt;
     // alertes
@@ -1239,16 +1248,12 @@ class NeumorphicDishwasherCard extends HTMLElement {
       if (e.seg.dataset.sig !== ssig) { e.seg.dataset.sig = ssig; e.seg.innerHTML = modes.map((o) => `<button data-o="${o}" class="${o.toLowerCase() === mode ? "on" : ""}">${o}</button>`).join(""); }
       e.seg.hidden = !modes.length;
       e.differe.hidden = !(mode === "différé" && opts.length);
-      e.smart.hidden = !(mode === "intelligent" && c.smart_time);
       if (!e.differe.hidden) {
-        const cur = pending ?? this._val(c.delay) ?? opts[0], idx = Math.max(0, opts.indexOf(cur));
-        e.dline.textContent = dwDelay(cur);
-        this._rail(e.delay, opts.length > 1 ? idx / (opts.length - 1) : 0, dwDelay(cur), false, true);
+        const cur = pending ?? this._dCur() ?? opts[0], idx = Math.max(0, opts.indexOf(cur));
+        e.dl.textContent = c.start_time ? "Départ à" : "Démarre dans";
+        e.dline.textContent = this._dFmt(cur);
+        this._rail(e.delay, opts.length > 1 ? idx / (opts.length - 1) : 0, this._dFmt(cur), false, true);
         e.delay.classList.toggle("set", true);
-      }
-      if (!e.smart.hidden) {
-        const t = String(this._val(c.smart_time) ?? "22:00:00").slice(0, 5);
-        e.tv.textContent = t; if (e.time.value !== t) e.time.value = t;
       }
     }
     // option séchage
@@ -1301,7 +1306,10 @@ class NeumorphicDishwasherCard extends HTMLElement {
       if (!this._drag) return;
       this._drag = false; box.classList.remove("drag");
       try { box.releasePointerCapture(ev.pointerId); } catch (_) {}
-      if (this._pend.delay) this._call("select", "select_option", this._config.delay, { option: this._pend.delay });
+      if (this._pend.delay) {
+        if (this._config.start_time) this._call("input_datetime", "set_datetime", this._config.start_time, { time: this._pend.delay + ":00" });
+        else this._call("select", "select_option", this._config.delay, { option: this._pend.delay });
+      }
       setTimeout(() => { delete this._pend.delay; this._update(); }, 2500);
     };
     box.addEventListener("pointerup", end);
