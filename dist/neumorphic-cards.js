@@ -64,7 +64,7 @@ class NeumorphicThermostatCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
-        ha-card, .card { background: ${NM.bg}; border-radius: ${NM.radius}; box-shadow: ${NM.raised}; padding: 16px 16px 20px; text-shadow: ${NM.engrave}; color: var(--primary-text-color); }
+        ha-card, .card { background: ${NM.bg}; border-radius: ${NM.radius}; box-shadow: ${NM.raised}; padding: 16px 16px 20px; text-shadow: ${NM.engrave}; color: var(--secondary-text-color); }
         .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
         .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
         .plate { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.raised}); }
@@ -87,7 +87,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         .target small { font-size: .4em; vertical-align: top; position: relative; top: .25em; margin-left: 2px; }
         .current { font-size: 13px; font-weight: 600; opacity: .85; margin-top: 2px; }
         .row { display: flex; justify-content: center; gap: 22px; margin-top: -4px; position: relative; }
-        .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--primary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
+        .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
         .round:active { box-shadow: ${NM.insetSm}; background: ${NM.bg}; }
         ha-card { position: relative;
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
@@ -106,7 +106,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         .led.on { box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light), 0 0 9px 1px color-mix(in srgb, var(--led, #3fb98f) 28%, transparent), 0 0 18px 3px color-mix(in srgb, var(--led, #3fb98f) 12%, transparent); }
         .led.hidden { display: none; }
         .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-        .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
+        .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--secondary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
         .mode.on { box-shadow: ${NM.insetSm}; color: var(--primary-color); }
       </style>
       <ha-card>
@@ -384,10 +384,10 @@ class NeumorphicGaugeCard extends HTMLElement {
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent); }
         ha-card.dark { --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
-        .title { text-align: center; font-weight: 600; font-size: 16px; margin: 0 8px 14px; color: var(--primary-text-color); text-shadow: ${NM.engrave}; }
+        .title { text-align: center; font-weight: 600; font-size: 16px; margin: 0 8px 14px; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         .row { display: flex; justify-content: space-evenly; align-items: flex-end; gap: 6px; }
         .g { display: flex; flex-direction: column; align-items: center; min-width: 54px; flex: 1 1 0; max-width: 110px; }
-        .val { font-size: 14px; font-weight: 600; height: 20px; line-height: 20px; margin-bottom: 8px; color: var(--primary-text-color); text-shadow: ${NM.engrave}; white-space: nowrap; }
+        .val { font-size: 14px; font-weight: 600; height: 20px; line-height: 20px; margin-bottom: 8px; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; white-space: nowrap; }
         .rail { position: relative; width: 38px; height: ${H}px; border-radius: 19px; background: ${NM.bg}; box-shadow: ${NM.inset}; touch-action: none; user-select: none; -webkit-user-select: none; }
         .rail.set { cursor: pointer; }
         .fill { position: absolute; left: 5px; right: 5px; bottom: 5px; border-radius: 14px; min-height: 0; transition: height .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2), 1px 1px 2px var(--c-s3); }
@@ -496,4 +496,157 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.9.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Jauge horizontale : rail creux, remplissage en dégradé, poignée ronde en relief
+// ─────────────────────────────────────────────────────────────────────────────
+class NeumorphicSliderCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).filter((k) => /^(input_)?number\./.test(k)).slice(0, 1);
+    return { type: "custom:neumorphic-slider-card", entities: e.length ? e : ["number.exemple"] };
+  }
+
+  setConfig(config) {
+    const list = config.entities || (config.entity ? [config.entity] : null);
+    if (!Array.isArray(list) || !list.length) throw new Error("`entity` ou `entities` est requis");
+    this._config = { height: 44, show_name: true, show_value: true, show_max: true, show_ticks: true, ...config };
+    this._items = list.map((e) => (typeof e === "string" ? { entity: e } : e));
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 1 + this._items.length; }
+
+  _render() {
+    const R = Number(this._config.height) || 44, K = R + 10;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card { padding: 14px 16px 16px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent); }
+        ha-card.dark { --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        .title { font-weight: 600; font-size: 16px; margin: 0 4px 12px; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        .row + .row { margin-top: 18px; }
+        .head { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; min-height: 20px; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        .head ha-icon { --mdc-icon-size: 20px; color: var(--secondary-text-color); }
+        .name { font-size: 14px; font-weight: 600; }
+        .box { position: relative; height: ${K}px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .rail { position: absolute; left: 0; right: 0; top: 5px; height: ${R}px; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .ticks { position: absolute; inset: 0; }
+        .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
+        .max { position: absolute; right: ${R / 2 + 2}px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: 5px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .knob { position: absolute; top: 0; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .box.set { cursor: pointer; }
+        .box.drag .fill, .box.drag .knob { transition: none; }
+      </style>
+      <ha-card>
+        ${this._config.title ? `<div class="title">${this._config.title}</div>` : ""}
+        ${this._items.map((it, i) => `<div class="row" data-i="${i}">
+          ${this._config.show_name ? `<div class="head">${it.icon ? `<ha-icon icon="${it.icon}"></ha-icon>` : ""}<span class="name"></span></div>` : ""}
+          <div class="box"><div class="rail"><div class="ticks"></div>${this._config.show_max ? `<div class="max"></div>` : ""}<div class="fill"><div class="gl"></div></div></div>
+            ${this._config.show_value ? `<div class="val"></div>` : ""}<div class="knob"></div></div></div>`).join("")}
+      </ha-card>`;
+    this._els = { card: this.shadowRoot.querySelector("ha-card"), rows: [...this.shadowRoot.querySelectorAll(".row")] };
+    this._els.rows.forEach((r, i) => this._bind(r, i));
+    this._pending = {};
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") {
+      this._ro = new ResizeObserver(() => { if (this._hass) this._update(); });
+      this._ro.observe(this._els.card);
+    }
+    if (this._hass) this._update();
+  }
+
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _opts(i) {
+    const it = this._items[i], st = this._hass?.states?.[it.entity], a = st?.attributes || {};
+    const dom = it.entity.split(".")[0];
+    const min = Number(it.min ?? this._config.min ?? a.min ?? 0);
+    const max = Number(it.max ?? this._config.max ?? a.max ?? 100);
+    const step = Number(it.step ?? this._config.step ?? a.step ?? 1) || 1;
+    const unit = it.unit ?? a.unit_of_measurement ?? "";
+    const settable = !this._config.readonly && !it.readonly && (dom === "number" || dom === "input_number");
+    return { it, st, a, dom, min, max, step, unit, settable };
+  }
+
+  _fmt(v, step, unit) {
+    const d = step < 1 ? (String(step).split(".")[1] || "").length : 0;
+    return Number(v).toFixed(d).replace(".", ",") + (unit ? " " + unit : "");
+  }
+
+  _update() {
+    this._els.card.classList.toggle("dark", !!this._hass.themes?.darkMode);
+    const R = Number(this._config.height) || 44, K = R + 10;
+    this._els.rows.forEach((row, i) => {
+      const o = this._opts(i);
+      const box = row.querySelector(".box"), rail = row.querySelector(".rail");
+      const W = box.clientWidth;
+      if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+      const raw = this._pending[i] ?? parseFloat(o.st?.state);
+      const ok = !isNaN(raw);
+      const frac = ok ? Math.min(1, Math.max(0, (raw - o.min) / (o.max - o.min || 1))) : 0;
+      const cx = K / 2 + frac * (W - K);
+      row.querySelector(".fill").style.width = Math.max(0, cx - 5) + "px";
+      row.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
+      const gl = row.querySelector(".gl"), grad = it_grad(o.it, this._config);
+      gl.style.width = (W - 10) + "px";
+      gl.style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : (o.it.color || this._config.color || "var(--primary-color, #3fb98f)");
+      box.classList.toggle("set", o.settable);
+      const ticks = row.querySelector(".ticks");
+      if (this._config.show_ticks && !ticks.childElementCount) {
+        for (let k = 1; k < 10; k++) { const t = document.createElement("div"); t.className = "tick"; t.style.left = (K / 2 + (k / 10) * (W - K)) + "px"; ticks.appendChild(t); }
+      } else if (!this._config.show_ticks) ticks.innerHTML = "";
+      const mx = row.querySelector(".max");
+      if (mx) mx.textContent = this._fmt(o.max, o.step, o.unit);
+      const v = row.querySelector(".val");
+      if (v) {
+        v.textContent = ok ? this._fmt(raw, o.step, o.unit) : "—";
+        v.style.opacity = frac > 0.28 ? "1" : "0";
+      }
+      const n = row.querySelector(".name");
+      if (n) n.textContent = o.it.name ?? o.a.friendly_name ?? o.it.entity;
+      row.dataset.w = W;
+    });
+  }
+
+  _bind(row, i) {
+    const box = row.querySelector(".box");
+    const val = (e) => {
+      const o = this._opts(i), r = box.getBoundingClientRect(), K = (Number(this._config.height) || 44) + 10;
+      const f = Math.min(1, Math.max(0, (e.clientX - r.left - K / 2) / (r.width - K)));
+      const v = Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step));
+      return Math.round(v * 1000) / 1000;
+    };
+    box.addEventListener("pointerdown", (e) => {
+      if (!this._opts(i).settable) return;
+      box.setPointerCapture(e.pointerId); this._drag = i; box.classList.add("drag");
+      this._pending[i] = val(e); this._update();
+    });
+    box.addEventListener("pointermove", (e) => { if (this._drag !== i) return; this._pending[i] = val(e); this._update(); });
+    const end = (e) => {
+      if (this._drag !== i) return;
+      this._drag = null; box.classList.remove("drag");
+      try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+      const o = this._opts(i), v = this._pending[i];
+      this._hass.callService(o.dom, "set_value", { entity_id: o.it.entity, value: v });
+      setTimeout(() => { delete this._pending[i]; this._update(); }, 1500);
+    };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  }
+}
+customElements.define("neumorphic-slider-card", NeumorphicSliderCard);
+window.customCards.push({
+  type: "neumorphic-slider-card",
+  name: "Jauge horizontale neumorphique",
+  description: "Jauge horizontale : rail creux, remplissage en dégradé, poignée ronde en relief ; réglable si l'entité est un number.",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.10.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
