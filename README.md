@@ -13,6 +13,7 @@ variables and also work without it, thanks to built-in fallback values.
 | Horizontal gauge (recessed rail, gradient, raised handle) | `custom:neumorphic-slider-card` |
 | Switch (filled recessed rail, raised knob with optional icon) | `custom:neumorphic-switch-card` |
 | Cover (raised open / stop / close buttons, optional position rail) | `custom:neumorphic-cover-card` |
+| Dishwasher (program, delayed start, drying option, estimates, gradient progress) | `custom:neumorphic-dishwasher-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
@@ -47,6 +48,50 @@ disabled when fully open, close when fully closed, and stop is only active while
 entity does not support are hidden. The rail needs a cover with `set_position` and a `current_position`; the
 position is sent on release. Without a position, or with `show_slider: false`, the card is just the header and
 the three buttons. Position 0 is closed and 100 is open.
+
+## Dishwasher
+
+```yaml
+type: custom:neumorphic-dishwasher-card
+name: Dishwasher                          # optional
+program: select.dishwasher_programs       # required: select of the programs
+delay: select.dishwasher_start_in         # select of the delayed start (e.g. "0:00" ... "19:30")
+extra_dry: switch.dishwasher_extra_dry    # optional toggle
+operation_state: sensor.dishwasher_operation_state   # Ready / Run / Pause / DelayedStart / Finished...
+remaining_time: sensor.dishwasher_remaining_time     # timestamp sensor
+progress: sensor.dishwasher_progress      # percent sensor
+door: binary_sensor.dishwasher_door       # on = open: Start is disabled
+energy: sensor.dishwasher_energy          # estimate, percent
+water: sensor.dishwasher_water            # estimate, percent
+start_mode: input_select.dishwasher_start_mode   # options such as None / Now / Smart / Delayed
+smart_time: input_datetime.dishwasher_smart_time # time shown in the "Smart" mode
+start_button: button.dishwasher_start_pause      # start, pause and resume
+stop_button: button.dishwasher_stop
+start_script: script.dishwasher_start_now        # run by Start in the "Now" mode
+smart_script: script.dishwasher_start_smart      # run by Start in the "Smart" mode
+salt_alert: input_boolean.dishwasher_salt_low    # optional badge when on
+rinse_alert: input_boolean.dishwasher_rinse_low  # optional badge when on
+color: "#5dffb8"                          # accent (default: #5dffb8)
+gradient:                                 # progress bar (default: the common gradient)
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+  - "#e6e96f"
+  - "#5dffb8"
+show_estimates: true
+show_options: true
+inactive: false                           # true: card grayed out and not clickable
+```
+
+Every entity except `program` is optional; the matching section is hidden when it is missing. The programs come
+from the options of the `program` select (Bosch / Home Connect names such as `Eco50` or `Quick65` get a short
+label). Picking a program, a start mode or a delay sends it to the entity; the delay is sent on release of the rail.
+Start depends on the start mode (`start_mode` values compared in lowercase): "maintenant" runs `start_script`,
+"intelligent" runs `smart_script`, "différé" and any other case press `start_button` (the delay having been set
+on the select); "aucun" disables Start. Without `start_mode`, Start presses `start_button`. While a cycle runs,
+the programs are locked, the gradient progress bar replaces the start section, and the button becomes Pause /
+Resume, with Stop next to it. The mode names in the `start_mode` select are matched in French (Aucun, Maintenant,
+Intelligent, Différé).
 
 ## Installation (HACS)
 

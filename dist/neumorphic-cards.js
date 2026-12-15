@@ -1032,4 +1032,288 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.14.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Lave-vaisselle : programme, départ (aucun / maintenant / intelligent / différé),
+// option de séchage, estimations, avancement en dégradé, lancer / pause / stop
+// ─────────────────────────────────────────────────────────────────────────────
+const DW_PROGS = {
+  Eco50: ["Eco", "50 °C"], Auto1: ["Auto", "capteurs"], Auto2: ["Auto", "capteurs"], Auto3: ["Auto", "capteurs"],
+  Intensiv70: ["Intensif", "70 °C"], Quick65: ["Rapide", "65 °C"], Quick45: ["Rapide", "45 °C"],
+  MachineCare: ["Entretien", "machine"], PreRinse: ["Prélavage", "froid"], Glas40: ["Verres", "40 °C"],
+  NightWash: ["Nuit", "silencieux"], Silent50: ["Silence", "50 °C"],
+};
+const DW_STATES = { Run: "En cours", Pause: "En pause", DelayedStart: "Départ différé", Ready: "Prêt", Finished: "Terminé", Inactive: "Éteint", Aborting: "Arrêt en cours", ActionRequired: "Action requise", Error: "Erreur" };
+const DW_GRADIENT = ["#5dffb8", "#e6e96f", "#ff4fb0", "#e6e96f", "#5dffb8"];
+const DW_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v3h12V4H6zm0 5v11h12V9H6zm3 2h2v2H9v-2zm4 0h2v2h-2v-2zm-4 4h2v2H9v-2zm4 0h2v2h-2v-2z"/></svg>';
+const dwSuffix = (v) => String(v ?? "").split(".").pop();
+const dwHuman = (v) => dwSuffix(v).replace(/([a-z])([A-Z0-9])/g, "$1 $2");
+const dwDelay = (o) => { const [h, m] = String(o).split(":"); return `${Number(h)} h ${m ?? "00"}`; };
+function dwDuration(min) { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`; }
+
+class NeumorphicDishwasherCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const p = Object.keys(hass?.states || {}).find((k) => k.startsWith("select.") && /program/i.test(k));
+    return { type: "custom:neumorphic-dishwasher-card", name: "Lave-vaisselle", program: p || "select.lave_vaisselle_programmes" };
+  }
+
+  setConfig(config) {
+    if (!config || !config.program) throw new Error("L'option « program » est obligatoire (le select des programmes).");
+    this._config = { show_estimates: true, show_options: true, ...config };
+    this._built = false;
+    this._pend = {};
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 8; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _render() {
+    const c = this._config;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        ha-card.off { opacity: .5; pointer-events: none; }
+        [hidden] { display: none !important; }
+        .head { display: flex; align-items: center; gap: 14px; }
+        .ico { width: 30px; height: 30px; flex: none; }
+        .ico.on { color: var(--acct); }
+        .txt { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+        .name { font-size: 16px; font-weight: 600; }
+        .state { font-size: 13px; opacity: .8; }
+        .badges { display: flex; gap: 8px; }
+        .badge { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: #e0a030; }
+        .sec { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin: 18px 4px 10px; opacity: .85; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .pill { height: 54px; border-radius: 18px; border: 0; padding: 0; font: inherit; color: inherit; text-shadow: inherit; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn};
+          display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; line-height: 1.2; -webkit-tap-highlight-color: transparent; }
+        .pill small { font-size: 11px; font-weight: 400; opacity: .75; }
+        .pill.sel { box-shadow: ${NM.insetSm}; color: var(--acct); }
+        .grid.lock { opacity: .45; pointer-events: none; }
+        .seg { display: flex; padding: 5px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.inset}; gap: 4px; }
+        .seg button { flex: 1; border: 0; padding: 10px 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: inherit; text-shadow: inherit; cursor: pointer; }
+        .seg button.on { background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); }
+        .line { display: flex; align-items: center; justify-content: space-between; margin: 14px 4px 0; font-size: 14px; font-weight: 600; }
+        .line .v { color: var(--acct); }
+        .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
+        .chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .hint { font-size: 13px; opacity: .85; margin: 8px 4px 0; }
+        .box { position: relative; height: 52px; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .rail { position: absolute; left: 0; right: 0; top: 6px; height: 40px; border-radius: 20px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .ticks { position: absolute; inset: 0; }
+        .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
+        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: 15px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+        .val { position: absolute; left: 22px; top: 6px; height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .knob { position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .box.set { cursor: pointer; }
+        .box.drag .fill, .box.drag .knob { transition: none; }
+        .mini { display: flex; gap: 14px; }
+        .mini > div { flex: 1; }
+        .mini .t { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin: 0 4px 6px; }
+        .mini .r { height: 16px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; padding: 3px; }
+        .mini .r i { display: block; height: 100%; border-radius: 999px; background: var(--acc); }
+        .opt { display: flex; align-items: center; justify-content: space-between; margin: 12px 4px 0; font-size: 14px; font-weight: 600; }
+        .opt.lock { opacity: .45; pointer-events: none; }
+        .tg { width: 56px; height: 32px; border: 0; padding: 0; border-radius: 16px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; }
+        .tg i { position: absolute; left: 4px; top: 4px; bottom: 4px; right: 4px; border-radius: 12px; background: var(--acc); display: none; }
+        .tg.on i { display: block; }
+        .tg b { position: absolute; top: -1px; left: -1px; width: 34px; height: 34px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: left .25s; }
+        .tg.on b { left: 23px; }
+        .actions { display: flex; gap: 14px; margin-top: 20px; }
+        .go { flex: 1; height: 56px; border: 0; border-radius: 28px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 10px;
+          font: inherit; font-size: 16px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
+        .go.sm { flex: 0 0 56px; width: 56px; padding: 0; color: var(--secondary-text-color); }
+        .go:disabled { opacity: .4; cursor: default; }
+        .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+      </style>
+      <ha-card>
+        <div class="head"><span class="ico">${DW_ICON}</span>
+          <div class="txt"><div class="name"></div><div class="state"></div></div><div class="badges"></div></div>
+        <div class="sec">Programme</div><div class="grid"></div>
+        <div class="avance" hidden><div class="sec">Avancement</div>
+          <div class="box" data-r="prog"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div></div>
+        <div class="depart">
+          <div class="sec">Départ</div><div class="seg"></div>
+          <div class="differe" hidden><div class="line"><span>Démarre dans</span><span class="v"></span></div>
+            <div class="box" data-r="delay"><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div>
+            <div class="hint">La valeur est envoyée au relâchement.</div></div>
+          <div class="smart" hidden><div class="line"><span>Heure de départ</span><label class="chip"><span class="tv"></span><input type="time"></label></div></div>
+        </div>
+        <div class="opt" hidden><span>Séchage renforcé</span><button class="tg" aria-label="Séchage renforcé"><i></i><b></b></button></div>
+        <div class="est" hidden><div class="sec">Consommation estimée</div><div class="mini"></div></div>
+        <div class="actions"><button class="go main"></button><button class="go sm stop" aria-label="Stop"><ha-icon icon="mdi:stop"></ha-icon></button></div>
+      </ha-card>`;
+    const q = (s) => this.shadowRoot.querySelector(s);
+    this._e = { card: q("ha-card"), ico: q(".ico"), name: q(".name"), state: q(".state"), badges: q(".badges"), grid: q(".grid"), avance: q(".avance"), depart: q(".depart"),
+      seg: q(".seg"), differe: q(".differe"), smart: q(".smart"), tv: q(".tv"), time: q(".chip input"), opt: q(".opt"), tg: q(".tg"), est: q(".est"), mini: q(".mini"), main: q(".main"), stop: q(".stop"),
+      prog: q('[data-r="prog"]'), delay: q('[data-r="delay"]'), dline: q(".differe .v") };
+    const e = this._e;
+    e.grid.addEventListener("click", (ev) => { const b = ev.target.closest(".pill"); if (b) this._call("select", "select_option", c.program, { option: b.dataset.o }); });
+    e.seg.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && c.start_mode) this._call("input_select", "select_option", c.start_mode, { option: b.dataset.o }); });
+    e.time.addEventListener("change", () => { if (c.smart_time && e.time.value) this._call("input_datetime", "set_datetime", c.smart_time, { time: e.time.value.length === 5 ? e.time.value + ":00" : e.time.value }); });
+    e.tg.addEventListener("click", () => c.extra_dry && this._call("switch", "toggle", c.extra_dry));
+    e.main.addEventListener("click", () => this._main());
+    e.stop.addEventListener("click", () => c.stop_button && this._call("button", "press", c.stop_button));
+    this._bindDelay(e.delay);
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") {
+      this._ro = new ResizeObserver(() => { if (this._hass) this._update(); });
+      this._ro.observe(e.card);
+    }
+    this._update();
+  }
+
+  _call(domain, service, entity, data) {
+    if (!this._hass || !entity) return;
+    this._hass.callService(domain, service, { entity_id: entity, ...(data || {}) });
+  }
+
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _val(id) { const s = this._st(id); return s && s.state !== "unavailable" && s.state !== "unknown" ? s.state : undefined; }
+  _mode() { return String(this._val(this._config.start_mode) ?? "").toLowerCase(); }
+  _info() {
+    const c = this._config, op = dwSuffix(this._val(c.operation_state));
+    const active = ["Run", "Pause", "DelayedStart", "Aborting"].includes(op);
+    return { op, active, run: op === "Run" || op === "Pause", avail: !!this._st(c.program) && this._st(c.program).state !== "unavailable" || !!op, doorOpen: this._val(c.door) === "on" };
+  }
+
+  _main() {
+    const c = this._config, i = this._info();
+    if (i.active) { this._call("button", "press", c.start_button); return; }
+    const m = this._mode();
+    if (m === "maintenant" && c.start_script) this._call("script", "turn_on", c.start_script);
+    else if (m === "intelligent" && c.smart_script) this._call("script", "turn_on", c.smart_script);
+    else if (c.start_button) this._call("button", "press", c.start_button);
+  }
+
+  _dOpts() { return this._st(this._config.delay)?.attributes?.options || []; }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, i = this._info();
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = c.name ?? "Lave-vaisselle";
+    e.ico.classList.toggle("on", i.active);
+    // état
+    const progOpt = this._val(c.program), mode = this._mode(), opts = this._dOpts();
+    const pending = this._pend.delay;
+    let txt = DW_STATES[i.op] || (i.op ? dwHuman(i.op) : "Indisponible");
+    if (i.doorOpen && !i.active) txt = "Porte ouverte";
+    const prog = progOpt ? (DW_PROGS[dwSuffix(progOpt)] || [dwHuman(progOpt)])[0] : "";
+    const rem = this._val(c.remaining_time), remMin = rem && !isNaN(Date.parse(rem)) ? (Date.parse(rem) - Date.now()) / 60000 : null;
+    if (i.run && remMin !== null && remMin > 0) {
+      const end = new Date(Date.parse(rem)).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      txt = `${prog ? prog + " · " : ""}reste ${dwDuration(remMin)} · fin vers ${end}`;
+    } else if (!i.active && mode === "différé" && opts.length) {
+      const dv = this._val(c.delay); if (dv && dv !== "0:00") txt += ` · départ différé dans ${dwDelay(dv)}`;
+    }
+    e.state.textContent = txt;
+    // alertes
+    const badges = [[c.salt_alert, "Sel"], [c.rinse_alert, "Rinçage"]].filter(([id]) => this._val(id) === "on").map(([, t]) => `<span class="badge">${t}</span>`).join("");
+    if (e.badges.innerHTML !== badges) e.badges.innerHTML = badges;
+    // programmes
+    const plist = this._st(c.program)?.attributes?.options || [];
+    const sig = plist.join("|") + "#" + progOpt;
+    if (e.grid.dataset.sig !== sig) {
+      e.grid.dataset.sig = sig;
+      e.grid.innerHTML = plist.map((o) => { const [t, s] = DW_PROGS[dwSuffix(o)] || [dwHuman(o), ""]; return `<button class="pill ${o === progOpt ? "sel" : ""}" data-o="${o}">${t}${s ? `<small>${s}</small>` : ""}</button>`; }).join("");
+    }
+    e.grid.classList.toggle("lock", i.active);
+    // avancement / départ
+    e.avance.hidden = !i.run; e.depart.hidden = i.active;
+    if (i.run) {
+      const pv = parseFloat(this._val(c.progress)), ok = !isNaN(pv);
+      this._rail(e.prog, ok ? Math.min(1, Math.max(0, pv / 100)) : 0, ok ? Math.round(pv) + " %" : "—", true);
+    }
+    if (!i.active) {
+      const modes = this._st(c.start_mode)?.attributes?.options || (c.start_mode ? [] : []);
+      const ssig = modes.join("|") + "#" + mode;
+      if (e.seg.dataset.sig !== ssig) { e.seg.dataset.sig = ssig; e.seg.innerHTML = modes.map((o) => `<button data-o="${o}" class="${o.toLowerCase() === mode ? "on" : ""}">${o}</button>`).join(""); }
+      e.seg.hidden = !modes.length;
+      e.differe.hidden = !(mode === "différé" && opts.length);
+      e.smart.hidden = !(mode === "intelligent" && c.smart_time);
+      if (!e.differe.hidden) {
+        const cur = pending ?? this._val(c.delay) ?? opts[0], idx = Math.max(0, opts.indexOf(cur));
+        e.dline.textContent = dwDelay(cur);
+        this._rail(e.delay, opts.length > 1 ? idx / (opts.length - 1) : 0, dwDelay(cur), false, true);
+        e.delay.classList.toggle("set", true);
+      }
+      if (!e.smart.hidden) {
+        const t = String(this._val(c.smart_time) ?? "22:00:00").slice(0, 5);
+        e.tv.textContent = t; if (e.time.value !== t) e.time.value = t;
+      }
+    }
+    // option séchage
+    const xd = c.extra_dry && this._st(c.extra_dry);
+    e.opt.hidden = !(c.show_options && xd);
+    if (xd) { e.tg.classList.toggle("on", xd.state === "on"); e.opt.classList.toggle("lock", i.active || xd.state === "unavailable"); }
+    // estimations
+    const en = parseFloat(this._val(c.energy)), wa = parseFloat(this._val(c.water));
+    e.est.hidden = !(c.show_estimates && (!isNaN(en) || !isNaN(wa)));
+    const mini = [["Énergie", en], ["Eau", wa]].filter(([, v]) => !isNaN(v)).map(([t, v]) => `<div><div class="t"><span>${t}</span><span>${Math.round(v)} %</span></div><div class="r"><i style="width:${Math.min(100, Math.max(0, v))}%"></i></div></div>`).join("");
+    if (e.mini.innerHTML !== mini) e.mini.innerHTML = mini;
+    // actions
+    const icon = (n, t) => `<ha-icon icon="mdi:${n}"></ha-icon>${t}`;
+    const label = i.active ? (i.op === "Pause" ? icon("play", "Reprendre") : icon("pause", "Pause")) : icon("play", "Lancer");
+    if (e.main.dataset.l !== label) { e.main.dataset.l = label; e.main.innerHTML = label; }
+    const canStart = !i.active && !i.doorOpen && mode !== "aucun" && (!!c.start_button || !!c.start_script || !!c.smart_script);
+    e.main.disabled = i.active ? !c.start_button || i.op === "Aborting" : !canStart;
+    e.stop.disabled = !i.active || !this._val(c.stop_button) && this._st(c.stop_button)?.state === "unavailable";
+  }
+
+  _rail(box, frac, text, gradient, ticks) {
+    const W = box.clientWidth;
+    if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+    const K = 46, cx = K / 2 + frac * (W - K);
+    box.querySelector(".fill").style.width = Math.max(0, cx - 5) + "px";
+    box.querySelector(".fill").style.display = frac > 0 || gradient ? "" : "none";
+    box.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
+    const gl = box.querySelector(".gl"); gl.style.width = (W - 10) + "px";
+    gl.style.background = gradient ? `linear-gradient(to right, ${(this._config.gradient || DW_GRADIENT).join(", ")})` : "var(--acc)";
+    const v = box.querySelector(".val"); v.textContent = text; v.style.opacity = frac > 0.18 ? "1" : "0";
+    if (ticks) {
+      const t = box.querySelector(".ticks");
+      if (!t.childElementCount) for (let k = 1; k < 10; k++) { const d = document.createElement("div"); d.className = "tick"; d.style.left = (K / 2 + (k / 10) * (W - K)) + "px"; t.appendChild(d); }
+    }
+  }
+
+  _bindDelay(box) {
+    const pick = (ev) => {
+      const o = this._dOpts(); if (!o.length) return null;
+      const r = box.getBoundingClientRect(), f = Math.min(1, Math.max(0, (ev.clientX - r.left - 23) / (r.width - 46)));
+      return o[Math.round(f * (o.length - 1))];
+    };
+    box.addEventListener("pointerdown", (ev) => {
+      if (this._info().active) return;
+      box.setPointerCapture(ev.pointerId); this._drag = true; box.classList.add("drag");
+      this._pend.delay = pick(ev); this._update();
+    });
+    box.addEventListener("pointermove", (ev) => { if (!this._drag) return; this._pend.delay = pick(ev); this._update(); });
+    const end = (ev) => {
+      if (!this._drag) return;
+      this._drag = false; box.classList.remove("drag");
+      try { box.releasePointerCapture(ev.pointerId); } catch (_) {}
+      if (this._pend.delay) this._call("select", "select_option", this._config.delay, { option: this._pend.delay });
+      setTimeout(() => { delete this._pend.delay; this._update(); }, 2500);
+    };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  }
+}
+customElements.define("neumorphic-dishwasher-card", NeumorphicDishwasherCard);
+window.customCards.push({
+  type: "neumorphic-dishwasher-card",
+  name: "Lave-vaisselle neumorphique",
+  description: "Lave-vaisselle : programme, type de départ (différé réglable), option de séchage, estimations, avancement en dégradé, lancer / pause / stop.",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.15.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
