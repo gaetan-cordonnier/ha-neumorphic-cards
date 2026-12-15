@@ -1529,4 +1529,160 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.16.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Lave-linge : état, avancement, heure de fin, lancement maintenant ou à l'heure, arrêt
+// ─────────────────────────────────────────────────────────────────────────────
+const WM_STATES = { power_off: "Éteint", initial: "Prêt", running: "Lavage en cours", detecting: "Détection de la charge", prewash: "Prélavage", rinsing: "Rinçage", spinning: "Essorage", drying: "Séchage", pause: "En pause", reserved: "Départ différé programmé", end: "Terminé", error: "Erreur", cool_down: "Refroidissement", refreshing: "Rafraîchissement", steam_softening: "Adoucissement vapeur", rinse_hold: "Arrêt cuve pleine", sleep: "Veille", unavailable: "Indisponible", unknown: "Inconnu" };
+const WM_RUN = ["running", "detecting", "prewash", "rinsing", "spinning", "drying", "steam_softening", "rinse_hold", "cool_down", "refreshing", "pause", "reserved"];
+
+class NeumorphicWasherCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("sensor.") && /lave_linge|washer|washing/i.test(k) && /status|state/i.test(k));
+    return { type: "custom:neumorphic-washer-card", name: "Lave-linge", status: e || "sensor.lave_linge_current_status" };
+  }
+
+  setConfig(config) {
+    if (!config || !config.status) throw new Error("L'option « status » est obligatoire (le capteur d'état de la machine).");
+    this._config = { confirm: true, ...config };
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 5; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _render() {
+    const c = this._config;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
+        [hidden] { display: none !important; }
+        .head { display: flex; align-items: center; gap: 14px; }
+        .ico { --mdc-icon-size: 30px; width: 30px; height: 30px; flex: none; color: var(--secondary-text-color); display: inline-flex; }
+        .ico.on { color: var(--acct); }
+        .txt { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+        .name { font-size: 16px; font-weight: 600; }
+        .state { font-size: 13px; opacity: .8; }
+        .badge { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: #e0a030; white-space: nowrap; }
+        .sec { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin: 18px 4px 8px; opacity: .85; }
+        .box { position: relative; height: 52px; user-select: none; -webkit-user-select: none; }
+        .rail { position: absolute; left: 0; right: 0; top: 6px; height: 40px; border-radius: 20px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: 15px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+        .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+        .val { position: absolute; left: 22px; top: 6px; height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .knob { position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .line { display: flex; align-items: center; justify-content: space-between; margin: 0 4px; font-size: 14px; font-weight: 600; }
+        .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
+        .chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .chip.lock { opacity: .45; pointer-events: none; }
+        .actions { display: flex; gap: 12px; margin-top: 18px; }
+        .actions + .actions { margin-top: 12px; }
+        .go { flex: 1; height: 52px; border: 0; border-radius: 26px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
+          font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
+        .go.sm { flex: 0 0 52px; width: 52px; padding: 0; color: var(--secondary-text-color); }
+        .go.neutral { color: var(--secondary-text-color); }
+        .go:disabled { opacity: .4; cursor: default; }
+        .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+      </style>
+      <ha-card>
+        <div class="head">
+          ${c.show_icon === false ? "" : `<ha-icon class="ico" icon="${c.icon || "mdi:washing-machine"}"></ha-icon>`}
+          <div class="txt"><div class="name"></div><div class="state"></div></div>
+          <span class="badge" hidden>Télécommande désactivée</span>
+        </div>
+        <div class="avance" hidden><div class="sec">Avancement</div>
+          <div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div></div>
+        <div class="fin" hidden><div class="sec">Fin du lavage</div>
+          <div class="line"><span>Heure de fin</span><label class="chip"><span class="hm">—</span><input type="time"></label></div></div>
+        <div class="actions"><button class="go now"><ha-icon icon="mdi:play"></ha-icon>Maintenant</button><button class="go at"><ha-icon icon="mdi:clock-end"></ha-icon>Fin à l'heure</button></div>
+        <div class="actions"><button class="go sm pow" aria-label="Éteindre"><ha-icon icon="mdi:power"></ha-icon></button><button class="go neutral stop"><ha-icon icon="mdi:stop"></ha-icon>Arrêter</button></div>
+      </ha-card>`;
+    const q = (x) => this.shadowRoot.querySelector(x);
+    this._e = { card: q("ha-card"), ico: q(".head .ico"), name: q(".name"), state: q(".state"), badge: q(".badge"), avance: q(".avance"), box: q(".box"), fill: q(".fill"), gl: q(".gl"), val: q(".val"), knob: q(".knob"),
+      fin: q(".fin"), chip: q(".chip"), hm: q(".hm"), time: q(".chip input"), now: q(".now"), at: q(".at"), pow: q(".pow"), stop: q(".stop"), actions: [...this.shadowRoot.querySelectorAll(".actions")] };
+    const e = this._e;
+    const ask = (txt) => !c.confirm || window.confirm(txt);
+    e.now.addEventListener("click", () => ask("Démarrer le lave-linge maintenant ?") && this._script({ a_l_heure: false }));
+    e.at.addEventListener("click", () => ask("Programmer le lavage pour finir à l'heure indiquée ?") && this._script({ a_l_heure: true }));
+    e.pow.addEventListener("click", () => ask("Éteindre le lave-linge ?") && c.power && this._call("switch", "turn_off", c.power));
+    e.stop.addEventListener("click", () => ask("Arrêter le lavage en cours ?") && c.operation && this._call("select", "select_option", c.operation, { option: "stop" }));
+    e.time.addEventListener("change", () => { if (c.end_time && e.time.value) this._call("input_datetime", "set_datetime", c.end_time, { time: e.time.value.slice(0, 5) + ":00" }); });
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { if (this._hass) this._update(); }); this._ro.observe(e.card); }
+    if (this._hass) this._update();
+  }
+
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _val(id) { const s = this._st(id); return s && s.state !== "unavailable" && s.state !== "unknown" ? s.state : undefined; }
+  _call(domain, service, entity, data) { if (this._hass && entity) this._hass.callService(domain, service, { entity_id: entity, ...(data || {}) }); }
+  _script(data) {
+    const id = this._config.start_script; if (!id || !this._hass) return;
+    this._hass.callService("script", id.split(".")[1], data);
+  }
+  // durée en minutes : nombre (unité s / min / h), « H:MM(:SS) » ou horodatage futur
+  _minutes(id) {
+    const s = this._st(id), v = this._val(id); if (v === undefined) return undefined;
+    const u = String(s.attributes?.unit_of_measurement || "").toLowerCase();
+    if (/^-?\d+([.,]\d+)?$/.test(v)) { const n = parseFloat(v.replace(",", ".")); return u === "s" ? n / 60 : u === "h" ? n * 60 : n; }
+    const m = v.match(/^(\d+):(\d{2})(?::(\d{2}))?$/); if (m) return Number(m[1]) * 60 + Number(m[2]) + (Number(m[3] || 0) / 60);
+    const t = Date.parse(v); if (!isNaN(t)) return Math.max(0, (t - Date.now()) / 60000);
+    return undefined;
+  }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = c.name ?? "Lave-linge";
+    const stSt = this._st(c.status), raw = stSt?.state, run = WM_RUN.includes(raw);
+    const remote = c.remote_start ? this._st(c.remote_start)?.state : undefined;
+    e.ico.classList.toggle("on", run);
+    e.badge.hidden = remote !== "off";
+    const rem = this._minutes(c.remaining_time), tot = this._minutes(c.total_time);
+    e.state.textContent = !stSt ? "Entité introuvable" : (WM_STATES[raw] ?? raw) + (run && rem !== undefined && raw !== "reserved" ? " · reste " + dwDuration(rem) : "");
+    // avancement
+    const showProg = run && raw !== "reserved" && rem !== undefined && tot !== undefined && tot > 0;
+    e.avance.hidden = !showProg;
+    if (showProg) {
+      const W = e.box.clientWidth;
+      if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
+      const f = Math.min(1, Math.max(0, 1 - rem / tot)), K = 46, cx = K / 2 + f * (W - K), fw = Math.max(0, cx - 5);
+      const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+      e.fill.style.width = fw + "px"; e.knob.style.transform = `translateX(${cx - K / 2}px)`;
+      e.gl.style.width = (W - 10) + "px"; e.gl.style.background = `linear-gradient(to right, ${g.join(", ")})`;
+      e.val.textContent = Math.round(f * 100) + " %"; e.val.style.opacity = fw > 70 ? "1" : "0";
+    }
+    // heure de fin
+    const et = c.end_time ? this._st(c.end_time) : undefined;
+    e.fin.hidden = !c.end_time;
+    if (et) { const t = this._val(c.end_time); e.hm.textContent = t ? t.slice(0, 5) : "—"; if (t && e.time.value !== t.slice(0, 5)) e.time.value = t.slice(0, 5); }
+    e.chip.classList.toggle("lock", run || !et || et.state === "unavailable");
+    // boutons
+    const ok = !!stSt && raw !== "unavailable" && raw !== "unknown";
+    e.now.disabled = e.at.disabled = !ok || run || !c.start_script;
+    e.at.hidden = !c.end_time;
+    e.pow.disabled = !ok || run || raw === "power_off" || !c.power;
+    e.pow.hidden = !c.power;
+    e.stop.disabled = !ok || !run || !c.operation;
+    e.stop.hidden = !c.operation;
+    e.actions[1].hidden = !c.power && !c.operation;
+  }
+}
+customElements.define("neumorphic-washer-card", NeumorphicWasherCard);
+window.customCards.push({
+  type: "neumorphic-washer-card",
+  name: "Lave-linge neumorphique",
+  description: "Lave-linge : état, avancement en dégradé, heure de fin, lancement maintenant ou à l'heure, arrêt et extinction avec confirmation.",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.17.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

@@ -15,6 +15,7 @@ variables and also work without it, thanks to built-in fallback values.
 | Cover (raised open / stop / close buttons, optional position rail) | `custom:neumorphic-cover-card` |
 | Dishwasher (program, delayed start, drying option, estimates, gradient progress) | `custom:neumorphic-dishwasher-card` |
 | Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
+| Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
@@ -129,6 +130,34 @@ inactive: false                                # true: card grayed out and not c
 The rail takes `min`, `max`, `step` and the unit from the `entity` (they can be overridden with the options of
 the same names). The temperature is sent on release of the rail. Each toggle appears only when its entity is set
 and its `show_*` option is not `false`.
+
+## Washer
+
+```yaml
+type: custom:neumorphic-washer-card
+name: Washing machine                              # optional
+status: sensor.washer_current_status               # required: status sensor (running, rinsing, spinning, end, power_off...)
+remote_start: binary_sensor.washer_remote_start    # optional: "Remote control disabled" badge when off
+remaining_time: sensor.washer_remaining_time       # optional: number (s / min / h), H:MM(:SS) or future timestamp
+total_time: sensor.washer_total_time               # optional: same formats; with remaining_time, shows the progress bar
+end_time: input_datetime.washer_end_time           # optional: end time (time of day), editable on the card
+start_script: script.washer_start                  # run by "Now" (data `a_l_heure: false`) and "At time" (`a_l_heure: true`)
+power: switch.washer_power                         # optional: power-off button
+operation: select.washer_operation                 # optional: Stop button (option `stop`)
+confirm: true                                      # false: no confirmation before an action
+color: "#5dffb8"                                   # accent (default: #5dffb8)
+gradient:                                          # progress bar (default: the common gradient)
+  - "#5dffb8"
+  - "#e6e96f"
+  - "#ff4fb0"
+  - "#e6e96f"
+  - "#5dffb8"
+inactive: false                                    # true: card grayed out and not clickable
+```
+
+Only `status` is required; the buttons and the end-time section appear when their entity is set. The status
+names are shown in French (`running` = "Lavage en cours"...). While a cycle runs, Now, At time and power-off are
+disabled, the icon turns green and Stop becomes active. Each action asks for a confirmation (`window.confirm`).
 
 ## Installation (HACS)
 
