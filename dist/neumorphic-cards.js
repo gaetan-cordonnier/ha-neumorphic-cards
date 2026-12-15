@@ -51,18 +51,17 @@ class NeumorphicThermostatCard extends HTMLElement {
         .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
         .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
         .plate { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.raised}); }
-        .seat { position: absolute; inset: 19.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 4px 4px 8px var(--nm-shade, rgba(13,39,80,.26)), inset -4px -4px 8px var(--nm-light, rgba(255,255,255,.95)); }
+        .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 5px 6px 10px var(--nm-shade, rgba(13,39,80,.30)), inset -4px -4px 8px var(--nm-light, rgba(255,255,255,.95)); }
+        .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--nm-shade, rgba(13,39,80,.20)), inset -2px -2px 4px var(--nm-light, rgba(255,255,255,.9)); }
         .knob { position: absolute; inset: 23%; border-radius: 50%;
-          background: radial-gradient(circle at 32% 26%, var(--nm-knob-hi, #fff) 0%, ${NM.bg} 72%, var(--nm-knob-edge, #e9eef2) 100%);
-          box-shadow: -4px -4px 8px var(--nm-light, rgba(255,255,255,.95)), 5px 5px 10px var(--nm-shade, rgba(13,39,80,.24)), inset 1px 1px 2px rgba(255,255,255,.8); }
+          background: linear-gradient(145deg, var(--nm-knob-hi, #f8f9fb) 0%, ${NM.bg} 55%, var(--nm-knob-edge, #e6eaef) 100%);
+          box-shadow: 9px 12px 18px var(--nm-shade-lg, rgba(13,39,80,.30)), -2px -2px 5px var(--nm-light, rgba(255,255,255,.7)), inset 4px 4px 5px var(--nm-light, rgba(255,255,255,.95)), inset -4px -5px 6px var(--nm-shade, rgba(13,39,80,.14)); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
-        .dimple { position: absolute; top: 50%; left: 84%; width: 8%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.28)), inset -1px -1px 2px var(--nm-light, #fff); }
+        .dimple { position: absolute; top: 50%; left: 81%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+          background: linear-gradient(145deg, var(--nm-knob-edge, #e6eaef), var(--nm-knob-hi, #f8f9fb));
+          box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.24)), inset -1px -1px 2px var(--nm-light, rgba(255,255,255,.95)), 1px 1.5px 1.5px var(--nm-light, rgba(255,255,255,.9)), -.5px -.5px 1px var(--nm-shade, rgba(13,39,80,.14)); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-        .g-dark { stroke: var(--nm-shade, rgba(13,39,80,.24)); filter: blur(.7px); }
-        .g-light { stroke: var(--nm-light, rgba(255,255,255,.95)); filter: blur(.5px); }
-        .g-floor { stroke: ${NM.bg}; }
-        .fill { filter: drop-shadow(0.4px 0.6px 0.5px rgba(13,39,80,.35)); }
-        .handle { fill: ${NM.bg}; filter: drop-shadow(0.5px 0.8px 0.8px rgba(13,39,80,.45)) drop-shadow(-0.4px -0.4px 0.5px #fff); }
+        .track { stroke: var(--nm-shade, rgba(13,39,80,.13)); }
         .center { position: absolute; inset: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
         .label { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
         .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -79,14 +78,25 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="head"><span class="name"></span></div>
         <div class="dial">
           <div class="plate"></div>
+          <div class="well"></div>
           <svg viewBox="0 0 100 100">
-            <g fill="none" stroke-linecap="round" stroke-width="8.6">
-              <path class="g-dark" transform="translate(-0.7 -0.7)" d="${arcPath(START, START + SWEEP, 40)}"></path>
-              <path class="g-light" transform="translate(0.7 0.7)" d="${arcPath(START, START + SWEEP, 40)}"></path>
-              <path class="g-floor" stroke-width="8.2" d="${arcPath(START, START + SWEEP, 40)}"></path>
-            </g>
-            <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round"></path>
-            <circle class="handle" r="3.7"></circle>
+            <defs>
+              <filter id="inl" x="-20%" y="-20%" width="140%" height="140%">
+                <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+                <feGaussianBlur in="inv" stdDeviation="0.55" result="b1"/>
+                <feOffset in="b1" dx="0.8" dy="1" result="o1"/>
+                <feFlood flood-color="#0d2750" flood-opacity="0.6" result="c1"/>
+                <feComposite in="c1" in2="o1" operator="in" result="s1"/>
+                <feComposite in="s1" in2="SourceAlpha" operator="in" result="in1"/>
+                <feOffset in="b1" dx="-0.6" dy="-0.7" result="o2"/>
+                <feFlood flood-color="#ffffff" flood-opacity="0.45" result="c2"/>
+                <feComposite in="c2" in2="o2" operator="in" result="s2"/>
+                <feComposite in="s2" in2="SourceAlpha" operator="in" result="in2"/>
+                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="in1"/><feMergeNode in="in2"/></feMerge>
+              </filter>
+            </defs>
+            <path class="track" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)" d="${arcPath(START, START + SWEEP, 33.8)}"></path>
+            <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)"></path>
           </svg>
           <div class="seat"></div>
           <div class="knob"></div>
@@ -104,7 +114,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="modes"></div>
       </ha-card>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
-    this._els = { name: $(".name"), fill: $(".fill"), handle: $(".handle"), dimple: $(".dimple-wrap"), label: $(".label"), target: $(".target"), current: $(".current"), modes: $(".modes"), dial: $(".dial") };
+    this._els = { name: $(".name"), fill: $(".fill"), dimple: $(".dimple-wrap"), label: $(".label"), target: $(".target"), current: $(".current"), modes: $(".modes"), dial: $(".dial") };
     $(".minus").addEventListener("click", () => this._nudge(-1));
     $(".plus").addEventListener("click", () => this._nudge(1));
     const dial = this._els.dial;
@@ -136,10 +146,8 @@ class NeumorphicThermostatCard extends HTMLElement {
     const accent = this._config.color || (heating ? "var(--state-climate-heat-color, #ff8100)" : "var(--primary-color, #3fb98f)");
     this._els.name.textContent = this._config.name || a.friendly_name || this._config.entity;
     const fill = this._els.fill;
-    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 40)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
+    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 33.8)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
     fill.setAttribute("stroke", accent);
-    const [hx, hy] = pt(ang, 40);
-    this._els.handle.setAttribute("cx", hx); this._els.handle.setAttribute("cy", hy);
     this._els.dimple.style.transform = `rotate(${ang}deg)`;
     const off = st.state === "off";
     this._els.label.textContent = this._config.label ?? (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
