@@ -56,7 +56,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         .knob { position: absolute; inset: 23%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer, #d5dae2) 100%);
           box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)); }
-        .knob::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%;
+        .knob::before { content: ""; position: absolute; inset: 3%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
           box-shadow: 0 0 0 .6px var(--nm-shade, rgba(13,39,80,.18)); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transform: rotate(var(--a, 0deg)); transition: transform .15s ease-out; }
@@ -226,4 +226,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.3.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.3.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
