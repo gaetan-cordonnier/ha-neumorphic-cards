@@ -21,11 +21,14 @@ Cartes Lovelace neumorphiques pour Home Assistant, pensées pour accompagner le 
 type: custom:neumorphic-thermostat-card
 entity: climate.salon
 name: Salon          # facultatif
-show_modes: true     # boutons de mode HVAC
-modes: [off, heat_cool]        # facultatif : modes affichés, dans cet ordre
-mode_labels:                   # facultatif : textes des boutons
-  off: Arrêt
-  heat_cool: Chauffage
+preset_labels:      # textes des boutons de préréglage (Manuel / Programme…)
+  eco: Manuel
+  program: Programme
+presets: [eco, program]   # facultatif : préréglages affichés, dans cet ordre
+show_power: true    # bouton rond marche/arrêt en haut à gauche
+on_mode: heat_cool  # mode HVAC activé par le bouton marche (par défaut : le premier mode non « off »)
+show_modes: false   # boutons de mode HVAC (off / heat_cool…), masqués par défaut
+mode_labels: {}     # textes de ces boutons si affichés
 color: "#ffc107"     # couleur de l'arc (sinon couleur primaire du thème)
 ```
 
