@@ -222,7 +222,7 @@ knob_icon_off: mdi:power-off    # optional, default `knob_icon`: knob icon when 
 ```
 
 The toggle sits to the right of the name, in the format of a standard switch. The knob is 2 px taller than the
-rail and carries a pronounced raised shadow. A tap anywhere on the card toggles the entity; the knob can also be
+rail; rail and knob use the same relief as the toggle of the dishwasher card. A tap anywhere on the card toggles the entity; the knob can also be
 dragged.
 
 When the switch is on, the knob icon takes the rail color at the knob's position (with `gradient`, the gradient

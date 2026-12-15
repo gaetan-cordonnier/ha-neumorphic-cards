@@ -695,7 +695,7 @@ class NeumorphicSwitchCard extends HTMLElement {
     const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
     // P : marge du remplissage ; K : diamètre de la poignée (2px de plus que le rail, centrée) ; T : décalage de la poignée sur le rail
     const K = R + 2;
-    return { Wd, R, P: 2, K, T: (R - K) / 2 };
+    return { Wd, R, P: 4, K, T: (R - K) / 2 };
   }
 
   _render() {
@@ -716,10 +716,10 @@ class NeumorphicSwitchCard extends HTMLElement {
         .state { font-size: 13px; color: var(--secondary-text-color); opacity: .8; }
         .box { position: relative; flex: none; width: ${Wd}px; height: ${R}px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
         .na .box { opacity: .55; cursor: default; }
-        .rail { position: absolute; inset: 0; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; overflow: hidden; }
+        .rail { position: absolute; inset: 0; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
         .fill { position: absolute; left: ${P}px; top: ${P}px; bottom: ${P}px; width: 0; border-radius: ${(R - 2 * P) / 2}px; overflow: hidden; transition: width .25s ease; box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--c-light) 50%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; width: ${Wd - 2 * P}px; }
-        .knob { display: flex; align-items: center; justify-content: center; --mdc-icon-size: ${Math.round(K * 0.53)}px; color: var(--secondary-text-color); position: absolute; top: ${T}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -3px -3px 6px color-mix(in srgb, var(--c-light) 95%, transparent), 4px 5px 9px var(--c-s1), 1px 1px 2px var(--c-s2); transition: transform .25s ease, color .3s; pointer-events: none; }
+        .knob { display: flex; align-items: center; justify-content: center; --mdc-icon-size: ${Math.round(K * 0.53)}px; color: var(--secondary-text-color); position: absolute; top: ${T}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .25s ease, color .3s; pointer-events: none; }
         .knob.on { color: var(--nm-switch-icon, color-mix(in srgb, var(--kn-color, var(--sw-color)) 70%, #0f8f64)); }
         .box.drag .fill, .box.drag .knob { transition: none; }
       </style>
@@ -1324,4 +1324,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.15.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.15.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
