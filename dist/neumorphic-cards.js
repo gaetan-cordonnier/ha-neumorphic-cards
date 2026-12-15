@@ -1392,7 +1392,8 @@ class NeumorphicFreezerCard extends HTMLElement {
         .sep { height: 1px; background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); margin: 14px 0 0; }
         .row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
         .row .ico { --mdc-icon-size: 24px; width: 24px; height: 24px; }
-        .row .name { font-size: 15px; }
+        .row .name { font-size: 14px; }
+        .row .state { font-size: 12px; }
         .row.un { opacity: .45; pointer-events: none; }
         .tg { width: 56px; height: 32px; border: 0; padding: 0; border-radius: 16px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; flex: none; }
         .tg i { position: absolute; left: 4px; top: 4px; bottom: 4px; right: 4px; border-radius: 12px; background: var(--acc); display: none; }
@@ -1402,7 +1403,7 @@ class NeumorphicFreezerCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="head">
-          ${c.show_icon === false ? "" : `<ha-icon class="ico on" icon="${c.icon || "mdi:snowflake"}"></ha-icon>`}
+          ${c.show_icon === false ? "" : `<ha-icon class="ico" icon="${c.icon || "mdi:snowflake"}"></ha-icon>`}
           <div class="txt"><div class="name"></div><div class="state"></div></div>
           <span class="badge" hidden></span>
           <div class="temp"></div>
@@ -1452,6 +1453,8 @@ class NeumorphicFreezerCard extends HTMLElement {
     e.name.textContent = c.name ?? "Congélateur";
     const raw = this._pending ?? (o.ok ? parseFloat(o.st.state) : NaN), ok = !isNaN(raw);
     const door = c.door ? this._st(c.door)?.state : undefined, doorOpen = door === "on";
+    const sf = c.super_freeze ? this._st(c.super_freeze) : undefined;
+    e.head?.classList.toggle("on", sf?.state === "on");
     e.badge.hidden = !doorOpen;
     e.badge.textContent = "Porte ouverte";
     e.state.textContent = !o.st ? "Entité introuvable" : (!o.ok ? (o.st.state === "unavailable" ? "Indisponible" : "Inconnu")
@@ -1526,4 +1529,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.16.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.16.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
