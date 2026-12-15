@@ -693,7 +693,7 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _dims() {
     const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
-    return { Wd, R, P: 3, K: R - 6 };
+    return { Wd, R, P: 2, K: R - 4 };
   }
 
   _render() {
@@ -824,4 +824,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.12.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.12.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
