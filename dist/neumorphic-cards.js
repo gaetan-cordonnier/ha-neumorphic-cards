@@ -2698,7 +2698,7 @@ class NeumorphicOpeningsCard extends HTMLElement {
         .t.open { box-shadow: ${NM.inset}; } .t.open .w { color: #e0902a; box-shadow: ${NM.btn}; } .t.open .s { color: #e0902a; }
         ha-card.dark .t.open .w, ha-card.dark .t.open .s { color: #ffb85d; }
         .t { position: relative; }
-        .led { position: absolute; top: 7px; right: 9px; width: 12px; height: 12px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light); }
+        .led { position: absolute; bottom: 7px; right: 9px; width: 12px; height: 12px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light); }
         .led::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1px 1px 2px var(--c-s2); }
         .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led) 70%, #fff) 0%, var(--led) 55%, color-mix(in srgb, var(--led) 75%, #000) 100%); }
         .led.on { box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 2px var(--c-light), inset 0 0 0 1px var(--c-s2), 0 0 0 1px var(--c-light), 0 0 8px 1px color-mix(in srgb, var(--led) 28%, transparent); }
@@ -2755,4 +2755,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.25.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.25.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
