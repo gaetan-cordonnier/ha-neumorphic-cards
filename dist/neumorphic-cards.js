@@ -509,7 +509,9 @@ class NeumorphicSliderCard extends HTMLElement {
     const list = config.entities || (config.entity ? [config.entity] : null);
     if (!Array.isArray(list) || !list.length) throw new Error("`entity` ou `entities` est requis");
     this._config = { height: 44, show_name: true, show_value: true, show_max: true, show_ticks: true, ...config };
-    this._items = list.map((e) => (typeof e === "string" ? { entity: e } : e));
+    this._items = config.entities
+      ? list.map((e) => (typeof e === "string" ? { entity: e } : e))
+      : [{ entity: config.entity, name: config.name, icon: config.icon, unit: config.unit }];
     this._built = false;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._render();
@@ -649,4 +651,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.10.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.10.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
