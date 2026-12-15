@@ -54,12 +54,15 @@ class NeumorphicThermostatCard extends HTMLElement {
         .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 6px 7px 12px var(--nm-shade, rgba(13,39,80,.36)), inset -5px -5px 9px var(--nm-light, rgba(255,255,255,.95)); }
         .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--nm-shade, rgba(13,39,80,.20)), inset -2px -2px 4px var(--nm-light, rgba(255,255,255,.9)); }
         .knob { position: absolute; inset: 23%; border-radius: 50%;
-          background: linear-gradient(145deg, var(--nm-knob-hi, #f8f9fb) 0%, ${NM.bg} 55%, var(--nm-knob-edge, #e6eaef) 100%);
-          box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)), -2px -2px 5px var(--nm-light, rgba(255,255,255,.7)), inset 4px 4px 5px var(--nm-light, rgba(255,255,255,.95)), inset -4px -5px 6px var(--nm-shade, rgba(13,39,80,.20)); }
+          background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer, #d5dae2) 100%);
+          box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)), -2px -2px 4px var(--nm-light, rgba(255,255,255,.7)); }
+        .knob::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%;
+          background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
+          box-shadow: 0 0 0 .6px var(--nm-shade, rgba(13,39,80,.18)); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
         .dimple { position: absolute; top: 50%; left: 81%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-          background: linear-gradient(145deg, var(--nm-knob-edge, #e6eaef), var(--nm-knob-hi, #f8f9fb));
-          box-shadow: inset 2.5px 3px 3.5px var(--nm-shade, rgba(13,39,80,.38)), inset -1.5px -1.5px 2px var(--nm-light, rgba(255,255,255,1)), 1.5px 2px 2px var(--nm-light, rgba(255,255,255,.9)), -.5px -.5px 1px var(--nm-shade, rgba(13,39,80,.14)); }
+          background: linear-gradient(145deg, #d3d9e1 0%, #e6eaf0 55%, #f4f6f9 100%);
+          box-shadow: inset 2px 2.5px 3px var(--nm-shade, rgba(13,39,80,.42)), inset -1px -1.5px 1.5px var(--nm-light, rgba(255,255,255,.9)), 1px 1.5px 0 var(--nm-light, rgba(255,255,255,.95)); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
         .track { stroke: var(--nm-shade, rgba(13,39,80,.13)); }
         .center { position: absolute; inset: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
@@ -83,16 +86,12 @@ class NeumorphicThermostatCard extends HTMLElement {
             <defs>
               <filter id="inl" x="-20%" y="-20%" width="140%" height="140%">
                 <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
-                <feGaussianBlur in="inv" stdDeviation="0.7" result="b1"/>
-                <feOffset in="b1" dx="1.1" dy="1.3" result="o1"/>
-                <feFlood flood-color="#0d2750" flood-opacity="0.85" result="c1"/>
-                <feComposite in="c1" in2="o1" operator="in" result="s1"/>
+                <feOffset in="inv" dx="0.5" dy="0.6" result="o1"/>
+                <feGaussianBlur in="o1" stdDeviation="0.25" result="b1"/>
+                <feFlood flood-color="#0d2750" flood-opacity="0.55" result="c1"/>
+                <feComposite in="c1" in2="b1" operator="in" result="s1"/>
                 <feComposite in="s1" in2="SourceAlpha" operator="in" result="in1"/>
-                <feOffset in="b1" dx="-0.6" dy="-0.7" result="o2"/>
-                <feFlood flood-color="#ffffff" flood-opacity="0.45" result="c2"/>
-                <feComposite in="c2" in2="o2" operator="in" result="s2"/>
-                <feComposite in="s2" in2="SourceAlpha" operator="in" result="in2"/>
-                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="in1"/><feMergeNode in="in2"/></feMerge>
+                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="in1"/></feMerge>
               </filter>
             </defs>
             <path class="track" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)" d="${arcPath(START, START + SWEEP, 33.8)}"></path>
