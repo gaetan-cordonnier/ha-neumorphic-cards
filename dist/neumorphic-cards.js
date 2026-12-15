@@ -1815,4 +1815,290 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.18.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Borne de recharge (Easee) et véhicule (charge cible, heure cible, Octopus)
+// ─────────────────────────────────────────────────────────────────────────────
+const EV_BASE_CSS = `
+  :host { display: block; }
+  ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+    --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+    --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+    --acc: var(--ev-color, #5dffb8); --acct: var(--ev-color, #14a878); color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+  ha-card.dark { --acct: var(--ev-color, #5dffb8); --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+  ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
+  [hidden] { display: none !important; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .ico { --mdc-icon-size: 30px; width: 30px; height: 30px; flex: none; color: var(--secondary-text-color); display: inline-flex; }
+  .ico.on { color: var(--acct); }
+  .txt { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+  .name { font-size: 16px; font-weight: 600; }
+  .state { font-size: 13px; opacity: .8; }
+  .badge { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: #e0a030; white-space: nowrap; }
+  .badge.ok { color: var(--acct); } .badge.bad { color: #e0603a; }
+  .sec { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin: 18px 4px 8px; opacity: .85; }
+  .box { position: relative; height: 52px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .rail { position: absolute; left: 0; right: 0; top: 6px; height: 40px; border-radius: 20px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+  .ticks { position: absolute; inset: 0; }
+  .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
+  .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: 15px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
+  .gl { position: absolute; left: 0; top: 0; bottom: 0; }
+  .val { position: absolute; left: 22px; top: 6px; height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+  .knob { position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+  .box.set { cursor: pointer; } .box.drag .fill, .box.drag .knob { transition: none; }
+  .ends { display: flex; justify-content: space-between; margin: 0 10px; font-size: 12px; opacity: .75; }
+  .sep { height: 1px; background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); margin: 14px 0 0; }
+  .row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .row .ico { --mdc-icon-size: 24px; width: 24px; height: 24px; }
+  .row .name { font-size: 14px; } .row .state { font-size: 12px; }
+  .row.un { opacity: .45; pointer-events: none; }
+  .tg { width: 56px; height: 32px; border: 0; padding: 0; border-radius: 16px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; flex: none; }
+  .tg i { position: absolute; left: 4px; top: 4px; bottom: 4px; right: 4px; border-radius: 12px; background: var(--acc); display: none; }
+  .tg.on i { display: block; }
+  .tg b { position: absolute; top: -1px; left: -1px; width: 34px; height: 34px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: left .25s; }
+  .tg.on b { left: 23px; }
+  .go { width: 100%; height: 52px; margin-top: 18px; border: 0; border-radius: 26px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
+  .go:disabled { opacity: .4; cursor: default; } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+`;
+
+// pose le remplissage et la poignée d'un rail (frac de 0 à 1) dans l'élément racine « el »
+function evRail(el, frac, grad, label, ok) {
+  const box = el.querySelector(".box"), W = box.clientWidth; if (!W) return false;
+  const K = 46, f = ok ? Math.min(1, Math.max(0, frac)) : 0, cx = K / 2 + f * (W - K), fw = ok ? Math.max(0, cx - 5) : 0;
+  el.querySelector(".fill").style.width = fw + "px";
+  el.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
+  const gl = el.querySelector(".gl"); gl.style.width = (W - 10) + "px"; gl.style.background = `linear-gradient(to right, ${grad.join(", ")})`;
+  const v = el.querySelector(".val"); v.textContent = ok ? label : ""; v.style.opacity = fw > 70 ? "1" : "0";
+  return true;
+}
+function evTicks(el, n) {
+  const box = el.querySelector(".box"), W = box.clientWidth, K = 46, t = el.querySelector(".ticks");
+  if (t.childElementCount !== n - 1) { t.innerHTML = ""; for (let k = 1; k < n; k++) { const d = document.createElement("div"); d.className = "tick"; t.appendChild(d); } }
+  [...t.children].forEach((d, k) => { d.style.left = (K / 2 + ((k + 1) / n) * (W - K)) + "px"; });
+}
+function evCall(self, domain, service, entity, data) { if (self._hass && entity) self._hass.callService(domain, service, { entity_id: entity, ...(data || {}) }); }
+function evToggleRows(self, defs) {
+  return defs.map((d) => `<div class="row" data-k="${d.key}"><ha-icon class="ico" icon="${d.icon}"></ha-icon><div class="txt"><div class="name">${d.name}</div><div class="state"></div></div><button class="tg" aria-label="${d.name}"><i></i><b></b></button></div>`).join("");
+}
+function evToggleUpdate(self, root, defs) {
+  defs.forEach((d) => {
+    const el = root.querySelector(`.row[data-k="${d.key}"]`), s = self._hass?.states?.[self._config[d.key]];
+    const un = !s || s.state === "unavailable" || s.state === "unknown", on = s?.state === "on";
+    el.classList.toggle("un", un || !!self._config.readonly);
+    el.querySelector(".tg").classList.toggle("on", on); el.querySelector(".ico").classList.toggle("on", on);
+    el.querySelector(".state").textContent = !s ? "Entité introuvable" : un ? "Indisponible" : (on ? d.on : d.off);
+  });
+}
+function evToggleBind(self, root, defs) {
+  defs.forEach((d) => root.querySelector(`.row[data-k="${d.key}"] .tg`).addEventListener("click", () => {
+    const id = self._config[d.key], dom = id.split(".")[0];
+    evCall(self, ["switch", "input_boolean", "light", "fan"].includes(dom) ? dom : "homeassistant", "toggle", id);
+  }));
+}
+
+const CH_STATES = { disconnected: "Voiture déconnectée", awaiting_start: "En attente", awaiting_authorization: "Autorisation requise", charging: "En charge", completed: "Charge terminée", error: "Erreur", ready_to_charge: "Prête à charger", unavailable: "Indisponible", unknown: "Inconnu" };
+
+function chargerSvg(on) {
+  const leds = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<circle cx="111.5" cy="${78 + k * 11}" r="2.1" fill="${on ? "#5dffb8" : "#8a8b90"}" opacity="${on ? 1 : .55}"/>`).join("");
+  return `<svg viewBox="0 0 223 302" width="96" class="wb"><defs><linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55565a"/><stop offset="1" stop-color="#2c2d30"/></linearGradient><linearGradient id="wg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#47484c"/><stop offset=".5" stop-color="#5d5e63"/><stop offset="1" stop-color="#47484c"/></linearGradient></defs><path d="M30 4h163c15 0 26 11 26 26v168c0 20-8 36-22 50l-38 38c-8 8-18 12-30 12h-45c-12 0-22-4-30-12L26 248C12 234 4 218 4 198V30C4 15 15 4 30 4z" fill="url(#wg1)"/><path d="M72 4h79l36 190c2 12-2 22-10 32l-30 34h-71l-30-34c-8-10-12-20-10-32z" fill="url(#wg2)" opacity=".85"/>${leds}<circle cx="111.5" cy="272" r="26" fill="#141416"/><circle cx="111.5" cy="272" r="26" fill="none" stroke="#3a3b3f" stroke-width="2"/></svg>`;
+}
+
+class NeumorphicChargerCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("sensor.") && /easee|charger|borne/i.test(k) && /statut|status/i.test(k));
+    return { type: "custom:neumorphic-charger-card", name: "Borne", status: e || "sensor.easee_statut" };
+  }
+  setConfig(config) {
+    if (!config || !config.status) throw new Error("L'option « status » est obligatoire (le capteur d'état de la borne).");
+    this._config = { confirm: true, show_image: true, ...config };
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 6; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+
+  _defs() {
+    const c = this._config, d = [];
+    if (c.enabled) d.push({ key: "enabled", icon: "mdi:flash", name: "Borne activée", on: "Activée", off: "Désactivée" });
+    if (c.cable_lock) d.push({ key: "cable_lock", icon: "mdi:lock", name: "Câble verrouillé en permanence", on: "Activé", off: "Désactivé" });
+    return d;
+  }
+  _render() {
+    const c = this._config, defs = this._defs();
+    const stat = (k, l) => `<div class="stat" data-k="${k}" hidden><span>${l}</span><b></b></div>`;
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        .top { display: flex; gap: 18px; align-items: center; }
+        .wb { flex: none; filter: drop-shadow(3px 5px 6px rgba(13,39,80,.28)); }
+        .side { flex: 1; min-width: 0; }
+        .stats { display: grid; gap: 8px; margin-top: 12px; }
+        .stat { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px; border-radius: 18px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; font-size: 12px; }
+        .stat b { font-size: 18px; font-weight: 800; } .stat b small { font-size: 12px; font-weight: 600; margin-left: 2px; }
+        .stat.on b { color: var(--acct); }
+      </style>
+      <ha-card>
+        <div class="top">${c.show_image === false ? "" : `<span class="wbw"></span>`}<div class="side">
+          <div class="head" style="gap:10px"><div class="txt"><div class="name"></div><div class="state"></div></div><ha-icon class="ico wifi" icon="mdi:wifi" style="--mdc-icon-size:22px;width:22px;height:22px" hidden></ha-icon></div>
+          <div class="stats">${stat("energy", "Session")}${stat("power", "Puissance")}${stat("cost", "Aujourd’hui")}</div></div></div>
+        <div class="cur" hidden><div class="sec">Courant</div><div class="box"><div class="rail"><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div><div class="ends"><span>0 A</span><span class="mx"></span></div></div>
+        <button class="go"><ha-icon icon="mdi:play"></ha-icon><span>Démarrer la charge</span></button>
+        ${defs.length ? `<div class="sep"></div>${evToggleRows(this, defs)}` : ""}
+      </ha-card>`;
+    const q = (x) => this.shadowRoot.querySelector(x), root = this.shadowRoot;
+    this._e = { card: q("ha-card"), wbw: q(".wbw"), name: q(".name"), state: q(".state"), wifi: q(".wifi"), cur: q(".cur"), mx: q(".mx"), go: q(".go"), gol: q(".go span"), goi: q(".go ha-icon") };
+    q(".go").addEventListener("click", () => {
+      const run = this._st(c.status)?.state === "charging", cmd = run ? "stop" : "start";
+      if (c.confirm && !window.confirm(run ? "Arrêter la charge sur la borne ?" : "Autoriser et démarrer la charge sur la borne ?")) return;
+      if (c.device_id) this._hass?.callService("easee", "action_command", { device_id: c.device_id, action_command: cmd });
+    });
+    evToggleBind(this, root, defs);
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { if (this._hass) this._update(); }); this._ro.observe(this._e.card); }
+    if (this._hass) this._update();
+  }
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _n(id) { const s = this._st(id); if (!s || ["unavailable", "unknown"].includes(s.state)) return undefined; const n = parseFloat(s.state); return isNaN(n) ? undefined : n; }
+  _fmt(v, d) { return v.toFixed(d).replace(".", ","); }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, root = this.shadowRoot;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    const st = this._st(c.status), raw = st?.state, on = raw === "charging";
+    e.name.textContent = c.name ?? "Borne de recharge";
+    e.state.textContent = !st ? "Entité introuvable" : (CH_STATES[raw] ?? raw);
+    if (e.wbw) { const key = on ? "1" : "0"; if (e.wbw.dataset.k !== key) { e.wbw.dataset.k = key; e.wbw.innerHTML = chargerSvg(on); } }
+    if (c.wifi) { const w = this._st(c.wifi); e.wifi.hidden = false; e.wifi.style.opacity = !w || ["unavailable", "unknown"].includes(w.state) ? ".3" : ".7"; }
+    [["energy", 1, "kWh"], ["power", 1, "kW"], ["cost", 2, "€"]].forEach(([k, d, u]) => {
+      const el = root.querySelector(`.stat[data-k="${k}"]`), id = c[k], v = this._n(id);
+      el.hidden = !id; if (!id) return;
+      el.querySelector("b").innerHTML = v === undefined ? "–" : `${this._fmt(v, d)}<small>${u}</small>`;
+      el.classList.toggle("on", on && k !== "cost");
+    });
+    // courant
+    const cur = this._n(c.current), mx = this._n(c.current_max) ?? Number(c.max_current ?? 32);
+    e.cur.hidden = !(on && c.current && cur !== undefined);
+    if (!e.cur.hidden) {
+      e.mx.textContent = Math.round(mx) + " A";
+      const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+      if (!evRail(e.cur, cur / mx, g, this._fmt(cur, cur % 1 ? 1 : 0) + " A", true)) requestAnimationFrame(() => this._built && this._update());
+    }
+    // bouton
+    e.gol.textContent = on ? "Arrêter la charge" : "Démarrer la charge";
+    e.goi.setAttribute("icon", on ? "mdi:stop" : "mdi:play");
+    e.go.disabled = !st || ["unavailable", "unknown"].includes(raw) || !c.device_id;
+    evToggleUpdate(this, root, this._defs());
+  }
+}
+customElements.define("neumorphic-charger-card", NeumorphicChargerCard);
+window.customCards.push({ type: "neumorphic-charger-card", name: "Borne de recharge neumorphique", description: "Borne Easee : état, visuel, session, puissance, coût du jour, courant en charge, démarrage et arrêt avec confirmation.", preview: false });
+
+const EV_OCTOPUS = { SMART_CONTROL_NOT_AVAILABLE: ["Charge intelligente Octopus indisponible", "Octopus indisponible", ""], SMART_CONTROL_CAPABLE: ["Charge intelligente Octopus prête", "Octopus prêt", "ok"], SMART_CONTROL_IN_PROGRESS: ["Charge intelligente Octopus active", "Octopus actif", "ok"],
+  BOOSTING: ["Charge intelligente Octopus désactivée (marche forcée)", "Marche forcée", ""], SMART_CONTROL_OFF: ["Charge intelligente Octopus désactivée", "Octopus désactivé", ""], LOST_CONNECTION: ["Connexion perdue", "Connexion perdue", "bad"] };
+
+class NeumorphicVehicleCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("number.") && /charge_cible|target/i.test(k));
+    return { type: "custom:neumorphic-vehicle-card", name: "Véhicule", target: e || "number.vehicule_charge_cible" };
+  }
+  setConfig(config) {
+    if (!config || !config.target) throw new Error("L'option « target » est obligatoire (le number de la charge cible).");
+    this._config = { ...config };
+    this._built = false; this._pending = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 5; }
+  disconnectedCallback() { this._ro?.disconnect(); }
+  _defs() {
+    const c = this._config, d = [];
+    if (c.fast_charge) d.push({ key: "fast_charge", icon: "mdi:flash", name: "Recharge rapide", on: "Activée", off: "Désactivée" });
+    if (c.smart_control) d.push({ key: "smart_control", icon: "mdi:leaf", name: "Contrôle intelligent", on: "Activé", off: "Désactivé" });
+    return d;
+  }
+  _render() {
+    const c = this._config, defs = this._defs();
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
+        .line { display: flex; align-items: center; justify-content: space-between; margin: 0 4px; font-size: 14px; font-weight: 600; }
+        .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
+        .chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .chip.lock { opacity: .45; pointer-events: none; }
+      </style>
+      <ha-card>
+        <div class="head"><ha-icon class="ico on" icon="${c.icon || "mdi:car-electric"}"></ha-icon><div class="txt"><div class="name"></div><div class="state"></div></div><span class="badge" hidden></span></div>
+        <div class="sec">Charge cible</div>
+        <div class="box"><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div><div class="knob"></div></div>
+        <div class="ends"><span class="lo"></span><span class="hi"></span></div>
+        ${c.time ? `<div class="sec">Heure cible</div><div class="line"><span>Prête à</span><label class="chip"><span class="hm">–</span><select></select></label></div>` : ""}
+        ${defs.length ? `<div class="sep"></div>${evToggleRows(this, defs)}` : ""}
+      </ha-card>`;
+    const q = (x) => this.shadowRoot.querySelector(x);
+    this._e = { card: q("ha-card"), name: q(".name"), state: q(".state"), badge: q(".badge"), box: q(".box"), lo: q(".lo"), hi: q(".hi"), chip: q(".chip"), hm: q(".hm"), sel: q(".chip select") };
+    if (this._e.sel) this._e.sel.addEventListener("change", () => evCall(this, "select", "select_option", c.time, { option: this._e.sel.value }));
+    evToggleBind(this, this.shadowRoot, defs);
+    this._bind();
+    this._built = true;
+    if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { if (this._hass) this._update(); }); this._ro.observe(this._e.card); }
+    if (this._hass) this._update();
+  }
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _o() {
+    const c = this._config, st = this._st(c.target), a = st?.attributes || {}, dom = c.target.split(".")[0];
+    const ok = !!st && !["unavailable", "unknown"].includes(st.state) && !isNaN(parseFloat(st.state));
+    return { st, ok, min: Number(c.min ?? a.min ?? 0), max: Number(c.max ?? a.max ?? 100), step: Number(c.step ?? a.step ?? 1) || 1, unit: c.unit ?? a.unit_of_measurement ?? "%", dom,
+      settable: ok && !c.readonly && (dom === "number" || dom === "input_number") };
+  }
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e, o = this._o();
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    e.name.textContent = c.name ?? "Véhicule";
+    const oc = this._st(c.octopus), ov = oc ? EV_OCTOPUS[oc.state] : undefined;
+    e.state.textContent = oc ? (ov ? ov[0] : (["unavailable", "unknown"].includes(oc.state) ? "Indisponible" : oc.state)) : (c.subtitle || "");
+    e.state.hidden = !e.state.textContent;
+    e.badge.hidden = !(oc && ov); if (ov) { e.badge.textContent = ov[1]; e.badge.className = "badge " + ov[2]; }
+    const raw = this._pending ?? (o.ok ? parseFloat(o.st.state) : NaN), ok = !isNaN(raw);
+    e.lo.textContent = o.min + " " + o.unit; e.hi.textContent = o.max + " " + o.unit;
+    const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+    if (!evRail(this.shadowRoot, (raw - o.min) / (o.max - o.min || 1), g, Math.round(raw) + " " + o.unit, ok)) { requestAnimationFrame(() => this._built && this._update()); return; }
+    evTicks(this.shadowRoot, 10);
+    e.box.classList.toggle("set", o.settable);
+    if (c.time) {
+      const t = this._st(c.time), opts = t?.attributes?.options || [], cur = t && !["unavailable", "unknown"].includes(t.state) ? t.state : undefined;
+      if (e.sel.options.length !== opts.length) e.sel.innerHTML = opts.map((x) => `<option>${x}</option>`).join("");
+      if (cur) e.sel.value = cur;
+      e.hm.textContent = cur ? cur.slice(0, 5) : "–";
+      e.chip.classList.toggle("lock", !t || !cur || !!c.readonly);
+    }
+    evToggleUpdate(this, this.shadowRoot, this._defs());
+  }
+  _bind() {
+    const box = this._e.box, K = 46;
+    const val = (ev) => {
+      const o = this._o(), r = box.getBoundingClientRect(), f = Math.min(1, Math.max(0, (ev.clientX - r.left - K / 2) / (r.width - K)));
+      return Math.round(Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step)) * 1000) / 1000;
+    };
+    box.addEventListener("pointerdown", (ev) => { if (!this._o().settable) return; box.setPointerCapture(ev.pointerId); this._drag = true; box.classList.add("drag"); this._pending = val(ev); this._update(); });
+    box.addEventListener("pointermove", (ev) => { if (!this._drag) return; this._pending = val(ev); this._update(); });
+    const end = (ev) => {
+      if (!this._drag) return; this._drag = false; box.classList.remove("drag");
+      try { box.releasePointerCapture(ev.pointerId); } catch (_) {}
+      const o = this._o(), v = this._pending;
+      if (v != null) evCall(this, o.dom, "set_value", this._config.target, { value: v });
+      setTimeout(() => { this._pending = null; this._update(); }, 1500);
+    };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  }
+}
+customElements.define("neumorphic-vehicle-card", NeumorphicVehicleCard);
+window.customCards.push({ type: "neumorphic-vehicle-card", name: "Véhicule électrique neumorphique", description: "Véhicule : charge cible sur un rail en dégradé, heure cible, état Octopus et options de recharge.", preview: false });
+
+console.info("%c NEUMORPHIC-CARDS %c 0.19.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

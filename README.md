@@ -17,6 +17,8 @@ variables and also work without it, thanks to built-in fallback values.
 | Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
 | Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
 | Maintenance (due date, progress rail, "Done" button; or printer ink levels) | `custom:neumorphic-maintenance-card` |
+| EV charger (status, drawing, session / power / cost, current rail, start / stop) | `custom:neumorphic-charger-card` |
+| Electric vehicle (target charge rail, target time, Octopus status, options) | `custom:neumorphic-vehicle-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
@@ -197,6 +199,50 @@ inks:
 ```
 
 The labels of the card are in French.
+
+## EV charger
+
+```yaml
+type: custom:neumorphic-charger-card
+name: Charger                                   # optional
+status: sensor.charger_status                   # required: charging, disconnected, awaiting_start, completed, error...
+energy: sensor.charger_session_energy           # optional, kWh
+power: sensor.charger_power                     # optional, kW
+cost: sensor.charger_cost_per_day               # optional, currency per day
+current: sensor.charger_current                 # optional: current rail while charging
+current_max: sensor.charger_max_current         # optional (default 32 A, or `max_current`)
+wifi: sensor.charger_wifi_signal                # optional icon
+enabled: switch.charger_enabled                 # optional toggle
+cable_lock: switch.charger_cable_lock           # optional toggle
+device_id: abcdef0123456789                     # Easee device, for the `easee.action_command` service (start / stop)
+confirm: true                                   # false: no confirmation before start / stop
+show_image: true                                # false hides the charger drawing
+color: "#5dffb8"
+inactive: false
+```
+
+The charger is drawn in SVG (LEDs green while charging); the card does not use any manufacturer image. The button is
+"Start charging" (`start`) or, while the status is `charging`, "Stop charging" (`stop`), both with a confirmation.
+Status names are shown in French.
+
+## Electric vehicle
+
+```yaml
+type: custom:neumorphic-vehicle-card
+name: Car                                       # optional
+target: number.car_target_charge                # required: target charge (rail, sent on release)
+time: select.car_target_time                    # optional: target time (options of the select)
+octopus: sensor.car_charge_status               # optional: Octopus smart charging status (SMART_CONTROL_*)
+fast_charge: switch.car_fast_charge             # optional toggle
+smart_control: switch.car_smart_control         # optional toggle
+icon: mdi:car-electric
+color: "#5dffb8"
+gradient: ["#5dffb8", "#e6e96f", "#ff4fb0", "#e6e96f", "#5dffb8"]
+inactive: false
+```
+
+`min`, `max` and `step` come from the `target` entity. A pill shows the Octopus status (`SMART_CONTROL_IN_PROGRESS`,
+`SMART_CONTROL_NOT_AVAILABLE`, `BOOSTING`...), with the full sentence under the name. Texts are in French.
 
 ## Installation (HACS)
 
