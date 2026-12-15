@@ -1,0 +1,217 @@
+/*! neumorphic-cards — cartes Lovelace neumorphiques (thermostat, …). MIT. */
+const NM = {
+  bg: "var(--nm-bg, var(--card-background-color, #edf1f4))",
+  raised: "var(--nm-raised, -5px -5px 9px rgba(255,255,255,.9), 4px 4px 9px rgba(13,39,80,.18))",
+  inset: "var(--nm-inset, inset 4px 4px 8px rgba(13,39,80,.18), inset -4px -4px 8px rgba(255,255,255,.9))",
+  insetSm: "var(--nm-inset-sm, inset 2px 2px 5px rgba(13,39,80,.18), inset -2px -2px 5px rgba(255,255,255,.9))",
+  btn: "var(--nm-btn, -5px -5px 10px rgba(255,255,255,.9), 5px 5px 10px rgba(13,39,80,.15))",
+  btnBg: "var(--nm-btn-bg, var(--nm-bg, #edf1f4))",
+  radius: "var(--nm-radius, 24px)",
+  engrave: "var(--nm-engrave-text, 1px 1px 1px rgba(255,255,255,.9))",
+};
+
+const START = 135; // degrés (0 = droite, sens horaire) : minimum en bas à gauche
+const SWEEP = 270; // le maximum est en bas à droite
+
+const rad = (d) => (d * Math.PI) / 180;
+const pt = (a, r) => [50 + r * Math.cos(rad(a)), 50 + r * Math.sin(rad(a))];
+function arcPath(a0, a1, r) {
+  const [x0, y0] = pt(a0, r);
+  const [x1, y1] = pt(a1, r);
+  const large = a1 - a0 > 180 ? 1 : 0;
+  return `M ${x0.toFixed(3)} ${y0.toFixed(3)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(3)} ${y1.toFixed(3)}`;
+}
+
+class NeumorphicThermostatCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("climate."));
+    return { type: "custom:neumorphic-thermostat-card", entity: e || "climate.salon" };
+  }
+
+  setConfig(config) {
+    if (!config || !config.entity) throw new Error("L'option « entity » est obligatoire (une entité climate).");
+    this._config = { show_modes: true, ...config };
+    this._pending = null;
+    this._build();
+  }
+
+  getCardSize() { return 7; }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._update();
+  }
+
+  _build() {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card, .card { background: ${NM.bg}; border-radius: ${NM.radius}; box-shadow: ${NM.raised}; padding: 16px 16px 20px; text-shadow: ${NM.engrave}; color: var(--primary-text-color); }
+        .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
+        .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .channel { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: ${NM.inset}; }
+        .knob { position: absolute; inset: 22%; border-radius: 50%;
+          background: radial-gradient(circle at 32% 26%, var(--nm-knob-hi, #fff) 0%, ${NM.bg} 72%, var(--nm-knob-edge, #e9eef2) 100%);
+          box-shadow: 0 0 0 3px ${NM.bg}, 0 0 0 4px var(--nm-knob-ring, rgba(13,39,80,.07)), -6px -6px 12px var(--nm-light, rgba(255,255,255,.95)), 7px 7px 14px var(--nm-shade, rgba(13,39,80,.22)), inset 1px 1px 2px rgba(255,255,255,.8); }
+        .dimple-wrap { position: absolute; inset: 22%; border-radius: 50%; pointer-events: none; transition: transform .15s ease-out; }
+        .dimple { position: absolute; top: 50%; left: 83%; width: 8%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.28)), inset -1px -1px 2px var(--nm-light, #fff); }
+        svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+        .track { stroke: var(--nm-shade, rgba(13,39,80,.10)); opacity: .55; }
+        .fill { filter: drop-shadow(0.4px 0.6px 0.5px rgba(13,39,80,.35)); }
+        .handle { fill: ${NM.bg}; filter: drop-shadow(0.5px 0.8px 0.8px rgba(13,39,80,.45)) drop-shadow(-0.4px -0.4px 0.5px #fff); }
+        .center { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+        .label { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
+        .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
+        .target small { font-size: .4em; vertical-align: top; position: relative; top: .25em; margin-left: 2px; }
+        .current { font-size: 13px; font-weight: 600; opacity: .85; margin-top: 2px; }
+        .row { display: flex; justify-content: center; gap: 22px; margin-top: -4px; position: relative; }
+        .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--primary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
+        .round:active { box-shadow: ${NM.insetSm}; background: ${NM.bg}; }
+        .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+        .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
+        .mode.on { box-shadow: ${NM.insetSm}; color: var(--primary-color); }
+      </style>
+      <ha-card>
+        <div class="head"><span class="name"></span></div>
+        <div class="dial">
+          <div class="channel"></div>
+          <svg viewBox="0 0 100 100">
+            <path class="track" fill="none" stroke-width="6.4" stroke-linecap="round" d="${arcPath(START, START + SWEEP, 39)}"></path>
+            <path class="fill" fill="none" stroke-width="6.4" stroke-linecap="round"></path>
+            <circle class="handle" r="4.2"></circle>
+          </svg>
+          <div class="knob"></div>
+          <div class="dimple-wrap"><div class="dimple"></div></div>
+          <div class="center">
+            <div class="label"></div>
+            <div class="target"></div>
+            <div class="current"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="round minus" aria-label="Diminuer">−</button>
+          <button class="round plus" aria-label="Augmenter">+</button>
+        </div>
+        <div class="modes"></div>
+      </ha-card>`;
+    const $ = (s) => this.shadowRoot.querySelector(s);
+    this._els = { name: $(".name"), fill: $(".fill"), handle: $(".handle"), dimple: $(".dimple-wrap"), label: $(".label"), target: $(".target"), current: $(".current"), modes: $(".modes"), dial: $(".dial") };
+    $(".minus").addEventListener("click", () => this._nudge(-1));
+    $(".plus").addEventListener("click", () => this._nudge(1));
+    const dial = this._els.dial;
+    dial.addEventListener("pointerdown", (e) => this._drag(e, true));
+    dial.addEventListener("pointermove", (e) => this._drag(e, false));
+    dial.addEventListener("pointerup", (e) => this._release(e));
+    dial.addEventListener("pointercancel", (e) => this._release(e));
+    if (this._hass) this._update();
+  }
+
+  get _state() { return this._hass?.states?.[this._config.entity]; }
+  get _min() { return this._config.min ?? this._state?.attributes?.min_temp ?? 7; }
+  get _max() { return this._config.max ?? this._state?.attributes?.max_temp ?? 35; }
+  get _step() { return this._config.step ?? this._state?.attributes?.target_temp_step ?? this._state?.attributes?.target_temperature_step ?? 0.5; }
+
+  _fmt(v) {
+    const lang = this._hass?.locale?.language || this._hass?.language || "fr";
+    return new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
+  }
+
+  _update() {
+    const st = this._state;
+    if (!st || !this._els) return;
+    const a = st.attributes;
+    const value = this._pending ?? a.temperature ?? this._min;
+    const frac = Math.min(1, Math.max(0, (value - this._min) / (this._max - this._min)));
+    const ang = START + SWEEP * frac;
+    const heating = a.hvac_action === "heating";
+    const accent = this._config.color || (heating ? "var(--state-climate-heat-color, #ff8100)" : "var(--primary-color, #3fb98f)");
+    this._els.name.textContent = this._config.name || a.friendly_name || this._config.entity;
+    const fill = this._els.fill;
+    if (frac > 0.002) { fill.setAttribute("d", arcPath(START, ang, 39)); fill.style.opacity = 1; } else { fill.style.opacity = 0; }
+    fill.setAttribute("stroke", accent);
+    const [hx, hy] = pt(ang, 39);
+    this._els.handle.setAttribute("cx", hx); this._els.handle.setAttribute("cy", hy);
+    this._els.dimple.style.transform = `rotate(${ang}deg)`;
+    const off = st.state === "off";
+    this._els.label.textContent = this._config.label ?? (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
+    this._els.target.innerHTML = off ? "—" : `${this._fmt(value)}<small>°C</small>`;
+    this._els.current.textContent = a.current_temperature != null ? `${this._fmt(a.current_temperature)} °C` : "";
+    // modes
+    if (this._config.show_modes && Array.isArray(a.hvac_modes)) {
+      const key = a.hvac_modes.join("|") + "|" + st.state;
+      if (this._modesKey !== key) {
+        this._modesKey = key;
+        this._els.modes.innerHTML = "";
+        a.hvac_modes.forEach((m) => {
+          const b = document.createElement("button");
+          b.className = "mode" + (m === st.state ? " on" : "");
+          b.textContent = this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: m }) : m;
+          b.addEventListener("click", () => this._call("set_hvac_mode", { hvac_mode: m }));
+          this._els.modes.appendChild(b);
+        });
+      }
+    }
+  }
+
+  _call(service, data) {
+    if (this._config.readonly) return;
+    this._hass.callService("climate", service, { entity_id: this._config.entity, ...data });
+  }
+
+  _commit() {
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      if (this._pending != null) this._call("set_temperature", { temperature: this._pending });
+      setTimeout(() => { this._pending = null; this._update(); }, 1500);
+    }, 600);
+  }
+
+  _nudge(dir) {
+    const cur = this._pending ?? this._state?.attributes?.temperature ?? this._min;
+    const v = Math.min(this._max, Math.max(this._min, Math.round((cur + dir * this._step) / this._step) * this._step));
+    this._pending = Math.round(v * 100) / 100;
+    this._update();
+    this._commit();
+  }
+
+  _valueAt(e) {
+    const r = this._els.dial.getBoundingClientRect();
+    let deg = (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+    let rel = (deg - START + 720) % 360;
+    if (rel > SWEEP) rel = rel - SWEEP < (360 - SWEEP) / 2 ? SWEEP : 0; // zone morte en bas
+    const raw = this._min + (rel / SWEEP) * (this._max - this._min);
+    const v = Math.min(this._max, Math.max(this._min, Math.round(raw / this._step) * this._step));
+    return Math.round(v * 100) / 100;
+  }
+
+  _drag(e, start) {
+    if (start) {
+      const r = this._els.dial.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
+      if (d < 0.5) return; // clic sur le bouton central : on ignore
+      this._dragging = true;
+      this._els.dial.setPointerCapture(e.pointerId);
+    }
+    if (!this._dragging) return;
+    this._pending = this._valueAt(e);
+    this._update();
+  }
+
+  _release(e) {
+    if (!this._dragging) return;
+    this._dragging = false;
+    try { this._els.dial.releasePointerCapture(e.pointerId); } catch (_) {}
+    this._commit();
+  }
+}
+
+customElements.define("neumorphic-thermostat-card", NeumorphicThermostatCard);
+window.customCards = window.customCards || [];
+window.customCards.push({
+  type: "neumorphic-thermostat-card",
+  name: "Thermostat neumorphique",
+  description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
+  preview: false,
+});
+console.info("%c NEUMORPHIC-CARDS %c 0.1.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
