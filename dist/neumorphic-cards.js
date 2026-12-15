@@ -2657,4 +2657,86 @@ class NeumorphicEphemerisCard extends HTMLElement {
 customElements.define("neumorphic-ephemeris-card", NeumorphicEphemerisCard);
 window.customCards.push({ type: "neumorphic-ephemeris-card", name: "Éphéméride neumorphique", description: "Date du jour, saint du jour et phase de la lune.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.23.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Ouvertures : fenêtres, portes, Velux… (tuiles d'état) et bandeau de synthèse
+// ─────────────────────────────────────────────────────────────────────────────
+class NeumorphicOpeningsCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).filter((k) => k.startsWith("binary_sensor.") && /window|door|fenetre|porte/.test(k)).slice(0, 4);
+    return { type: "custom:neumorphic-openings-card", title: "Fenêtres", entities: e };
+  }
+  setConfig(config) {
+    if (!config || !Array.isArray(config.entities) || !config.entities.length) throw new Error("L'option « entities » est obligatoire (liste d'entités ou de { entity, name, icon }).");
+    this._config = { columns: 2, ...config };
+    this._items = config.entities.map((x) => (typeof x === "string" ? { entity: x } : x));
+    this._built = false; this._sig = "";
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return this._config.summary ? 1 : 1 + Math.ceil(this._items.length / (Number(this._config.columns) || 2)) * 1; }
+  _render() {
+    const c = this._config;
+    this.shadowRoot.innerHTML = `
+      <style>${EV_BASE_CSS}
+        ha-card { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+        ha-card.sm { padding: 0 14px; height: 44px; border-radius: 22px; background: ${NM.bg}; box-shadow: ${NM.inset}; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+        .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); --mdc-icon-size: 18px; }
+        .dot.warn { color: #e0902a; } ha-card.dark .dot.warn { color: #ffb85d; }
+        .sm .who { margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gh { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font-size: 14px; font-weight: 700; min-height: 24px; }
+        .gh ha-icon { --mdc-icon-size: 18px; flex: none; }
+        .gh .badge { margin-left: auto; }
+        .badge.warn { color: #e0902a; } ha-card.dark .badge.warn { color: #ffb85d; }
+        .grid { display: grid; grid-template-columns: repeat(${Number(c.columns) || 2}, minmax(0, 1fr)); gap: 12px; }
+        .t { display: flex; align-items: center; gap: 10px; padding: 8px 12px; height: 54px; border: 0; border-radius: 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; font: inherit; color: inherit; text-shadow: inherit; text-align: left; cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
+        .t .w { width: 32px; height: 32px; border-radius: 50%; box-shadow: ${NM.insetSm}; display: grid; place-items: center; flex: none; --mdc-icon-size: 18px; }
+        .t .tx { min-width: 0; }
+        .t .n { font-size: 13px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .t .s { font-size: 11px; font-weight: 600; margin-top: 1px; }
+        .t.ok .s { color: var(--acct); }
+        .t.open { box-shadow: ${NM.inset}; } .t.open .w { color: #e0902a; box-shadow: ${NM.btn}; } .t.open .s { color: #e0902a; }
+        ha-card.dark .t.open .w, ha-card.dark .t.open .s { color: #ffb85d; }
+        .t.mute { opacity: .75; box-shadow: ${NM.inset}; } .t.mute .w { color: #e0603a; box-shadow: none; } .t.mute .s { color: #e0603a; }
+      </style>
+      <ha-card class="${c.summary ? "sm" : ""}"></ha-card>`;
+    this._e = this.shadowRoot.querySelector("ha-card");
+    this._e.addEventListener("click", (ev) => {
+      const t = ev.target.closest?.(".t"); if (!t) return;
+      this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: t.dataset.e }, bubbles: true, composed: true }));
+    });
+    this._built = true; if (this._hass) this._update();
+  }
+  _kind(it) {
+    const st = this._hass?.states?.[it.entity], s = st?.state;
+    return !st || s === "unavailable" || s === "unknown" ? "mute" : s === "on" || s === "open" ? "open" : "ok";
+  }
+  _icons(it) {
+    const c = this._config, closed = it.icon ?? c.icon ?? "mdi:window-closed-variant";
+    return { ok: closed, open: it.icon_open ?? c.icon_open ?? closed.replace("closed", "open"), mute: "mdi:alert" };
+  }
+  _update() {
+    const c = this._config, items = this._items, e = this._e;
+    e.classList.toggle("dark", !!this._hass?.themes?.darkMode); e.classList.toggle("off", !!c.inactive);
+    const ks = items.map((it) => this._kind(it));
+    const names = items.map((it) => it.name ?? this._hass?.states?.[it.entity]?.attributes?.friendly_name ?? it.entity);
+    const sig = JSON.stringify([ks, names, !!this._hass?.themes?.darkMode]);
+    if (sig === this._sig) return; this._sig = sig;
+    const o = ks.filter((k) => k === "open").length, m = ks.filter((k) => k === "mute").length;
+    const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+    if (c.summary) {
+      const txt = !o && !m ? `Tout est fermé · ${pl(items.length, "ouverture")} surveillée${items.length > 1 ? "s" : ""}` : [o ? pl(o, "ouverture") : "", m ? `${pl(m, "capteur")} muet${m > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+      const who = names.filter((_, i) => ks[i] === "open").join(", ");
+      e.innerHTML = `<span class="dot ${o || m ? "warn" : ""}"><ha-icon icon="${o || m ? "mdi:alert-circle-outline" : "mdi:check"}"></ha-icon></span><span>${txt}</span><span class="who">${who}</span>`;
+      return;
+    }
+    const badge = m ? ["Capteur muet", "bad"] : o ? [pl(o, "ouvert"), "warn"] : ["Tout fermé", "ok"];
+    const head = c.title === false ? "" : `<div class="gh">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span>${c.title ?? ""}</span><span class="badge ${badge[1]}">${badge[0]}</span></div>`;
+    const L = { ok: "Fermé", open: "Ouvert", mute: "Indisponible" };
+    e.innerHTML = head + `<div class="grid">${items.map((it, i) => `<button class="t ${ks[i]}" data-e="${it.entity}"><span class="w"><ha-icon icon="${this._icons(it)[ks[i]]}"></ha-icon></span><span class="tx"><div class="n">${names[i]}</div><div class="s">${L[ks[i]]}</div></span></button>`).join("")}</div>`;
+  }
+}
+customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
+window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
+
+console.info("%c NEUMORPHIC-CARDS %c 0.24.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

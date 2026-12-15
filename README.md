@@ -22,6 +22,7 @@ variables and also work without it, thanks to built-in fallback values.
 | Forecast (hourly strip, morning / afternoon / night grid) | `custom:neumorphic-forecast-card` |
 | Rain in the hour (bars, Météo-France or Open-Meteo) | `custom:neumorphic-rain-card` |
 | Ephemeris (date, saint of the day, moon phase) | `custom:neumorphic-ephemeris-card` |
+| Openings (windows, doors, roof windows: closed / open / dead sensor tiles, or a summary bar) | `custom:neumorphic-openings-card` |
 | Info (engraved icon, name, entity values, optional script on tap) | `custom:neumorphic-info-card` |
 | Alarm (arming modes, keypad, open sensors; Alarmo compatible) | `custom:neumorphic-alarm-card` |
 | Shutters (several covers, up / stop / down) | `custom:neumorphic-shutters-card` |
@@ -508,3 +509,32 @@ When the switch is on, the knob icon takes the rail color at the knob's position
 hue at that position). If only `knob_icon_off` is set, the knob shows no icon when the switch is on. Use plain
 color values (hex, `rgb()`) in `gradient`: a CSS variable such as `var(--x)` works on the rail but not for the
 knob icon color.
+
+## Openings
+
+Status tiles for windows, doors or roof windows (binary sensors), or a one-line summary bar.
+
+```yaml
+type: custom:neumorphic-openings-card
+title: Windows            # optional (false hides the header); optional icon: icon: mdi:window-closed
+icon: mdi:window-closed-variant   # default icon (closed); the open icon replaces "closed" by "open"
+icon_open: mdi:window-open-variant # optional
+columns: 2
+entities:
+  - binary_sensor.window_kitchen
+  - entity: binary_sensor.window_bedroom
+    name: Bedroom
+    icon: mdi:door-closed         # optional per entity (also icon_open)
+```
+
+Summary bar (counts closed / open / unavailable sensors over all the listed entities):
+
+```yaml
+type: custom:neumorphic-openings-card
+summary: true
+entities:
+  - binary_sensor.window_kitchen
+  - binary_sensor.window_bedroom
+```
+
+A tile is green when the sensor is `off` (closed), orange and recessed when `on` (open), and dimmed with a red mark when it is `unavailable` / `unknown`. Tapping a tile opens the entity's details.
