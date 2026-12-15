@@ -708,7 +708,7 @@ class NeumorphicSwitchCard extends HTMLElement {
         ha-card.na { cursor: default; }
         .head { display: flex; align-items: center; gap: 14px; min-height: ${Math.max(36, R)}px; text-shadow: ${NM.engrave}; }
         .ico { --mdc-icon-size: 26px; color: var(--secondary-text-color); display: flex; flex: none; transition: color .3s; }
-        .ico.on { color: var(--nm-switch-icon, var(--sw-color)); }
+        .ico.on { color: var(--nm-switch-icon, color-mix(in srgb, var(--sw-color) 70%, #0f8f64)); }
         .txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; flex: 1 1 auto; }
         .name { font-size: 15px; font-weight: 600; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .state { font-size: 13px; color: var(--secondary-text-color); opacity: .8; }
@@ -751,7 +751,7 @@ class NeumorphicSwitchCard extends HTMLElement {
     const on = this._on();
     const maxX = Wd - P - K;
     const x = this._dragX != null ? Math.min(maxX, Math.max(P, this._dragX - K / 2)) : (on ? maxX : P);
-    this.shadowRoot.querySelector(".fill").style.width = Math.max(0, x + K / 2 - P) + "px";
+    this.shadowRoot.querySelector(".fill").style.width = (on || this._dragX != null ? Math.max(0, x + K / 2 - P) : 0) + "px";
     this.shadowRoot.querySelector(".knob").style.transform = `translateX(${x}px)`;
     this.shadowRoot.querySelector(".gl").style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : color;
     const nm = this.shadowRoot.querySelector(".name");
