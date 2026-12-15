@@ -54,11 +54,11 @@ class NeumorphicThermostatCard extends HTMLElement {
         .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 6px 7px 12px var(--nm-shade, rgba(13,39,80,.36)), inset -5px -5px 9px var(--nm-light, rgba(255,255,255,.95)); }
         .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--nm-shade, rgba(13,39,80,.20)), inset -2px -2px 4px var(--nm-light, rgba(255,255,255,.9)); }
         .knob { position: absolute; inset: 23%; border-radius: 50%;
-          background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer, #d5dae2) 100%);
+          background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer-mid, #f3f5f8) 55%, var(--nm-knob-chamfer, #e1e6ec) 100%);
           box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)); }
         .knob::before { content: ""; position: absolute; inset: 3%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
-          box-shadow: 0 0 0 .6px var(--nm-shade, rgba(13,39,80,.18)); }
+          box-shadow: 1px 1px 1.5px -.5px var(--nm-shade, rgba(13,39,80,.10)); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transform: rotate(var(--a, 0deg)); transition: transform .15s ease-out; }
         .dimple { position: absolute; top: 50%; left: 81%; width: 14%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a, 0deg))); border-radius: 50%;
           background: linear-gradient(145deg, #d3d9e1 0%, #e6eaf0 55%, #f4f6f9 100%);
@@ -226,4 +226,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.3.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.3.3 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
