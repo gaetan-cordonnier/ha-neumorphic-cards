@@ -154,10 +154,11 @@ class NeumorphicThermostatCard extends HTMLElement {
       if (this._modesKey !== key) {
         this._modesKey = key;
         this._els.modes.innerHTML = "";
-        a.hvac_modes.forEach((m) => {
+        const wanted = Array.isArray(this._config.modes) ? this._config.modes.filter((m) => a.hvac_modes.includes(m)) : a.hvac_modes;
+        wanted.forEach((m) => {
           const b = document.createElement("button");
           b.className = "mode" + (m === st.state ? " on" : "");
-          b.textContent = this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: m }) : m;
+          b.textContent = this._config.mode_labels?.[m] ?? (this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: m }) : m);
           b.addEventListener("click", () => this._call("set_hvac_mode", { hvac_mode: m }));
           this._els.modes.appendChild(b);
         });
@@ -225,4 +226,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.3.6 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.4.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

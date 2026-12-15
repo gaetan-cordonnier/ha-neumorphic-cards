@@ -22,6 +22,10 @@ type: custom:neumorphic-thermostat-card
 entity: climate.salon
 name: Salon          # facultatif
 show_modes: true     # boutons de mode HVAC
+modes: [off, heat_cool]        # facultatif : modes affichés, dans cet ordre
+mode_labels:                   # facultatif : textes des boutons
+  off: Arrêt
+  heat_cool: Chauffage
 color: "#ffc107"     # couleur de l'arc (sinon couleur primaire du thème)
 ```
 
