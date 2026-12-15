@@ -10,7 +10,7 @@ Cartes Lovelace neumorphiques pour Home Assistant, pensées pour accompagner le 
 |---|---|
 | Thermostat rotatif (gorge creusée, bouton en relief, repère) | `custom:neumorphic-thermostat-card` |
 
-<p align="center"><img src="docs/thermostat.png" alt="Carte thermostat neumorphique" width="300"></p>
+<p align="center"><img src="docs/thermostat-light.png" alt="Carte thermostat, thème clair" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Carte thermostat, thème sombre" width="280"></p>
 
 ## Installation (HACS)
 
@@ -32,6 +32,12 @@ on_mode: heat_cool  # mode HVAC activé par le bouton marche (par défaut : le p
 show_modes: false   # boutons de mode HVAC (off / heat_cool…), masqués par défaut
 mode_labels: {}     # textes de ces boutons si affichés
 color: "#ffc107"     # couleur de l'arc (sinon couleur primaire du thème)
+gradient:           # facultatif : dégradé le long de l'arc (remplace « color »), 2 couleurs ou plus
+  - "#5dffb8"       # début (minimum)
+  - "#e6e96f"
+  - "#ff4fb0"       # milieu
+  - "#e6e96f"
+  - "#5dffb8"       # fin (maximum)
 show_led: true      # LED de fonctionnement en haut à droite (éteinte à l'arrêt)
 led_colors:         # couleur de la LED selon le préréglage (valeurs par défaut)
   program: "#e5484d"   # rouge
