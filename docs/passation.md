@@ -12,7 +12,7 @@ Dépôt voisin (thème, fournisseur des tokens) : `../ha-neumorphic-theme`
 ## État actuel
 
 - Un seul fichier, écrit à la main : `dist/neumorphic-cards.js`. Aucun bundler, aucune dépendance. HACS le sert tel quel (`hacs.json`).
-- Version courante : 0.12.2, lue dans le `console.info` final du fichier. Aucun tag Git.
+- Version courante : 0.12.3, lue dans le `console.info` final du fichier. Aucun tag Git.
 - Quatre cartes : `neumorphic-thermostat-card`, `neumorphic-gauge-card` (jauges verticales), `neumorphic-slider-card` (jauge horizontale), `neumorphic-switch-card`.
 - `README.md` documente chaque carte avec un bloc YAML d'options. Captures clair et sombre dans `docs/`.
 - `scripts/check_cards.py` vérifie la syntaxe (`node --check`), l'enregistrement de chaque carte dans `window.customCards`, sa présence dans le README, `getStubConfig` et la version. La CI le lance.

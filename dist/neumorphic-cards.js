@@ -693,11 +693,12 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _dims() {
     const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
-    return { Wd, R, P: 2, K: R - 4 };
+    // P : marge du remplissage dans le rail ; le bouton (R + 2E) dépasse de E px du rail
+    return { Wd, R, P: 2, E: 1, K: R + 2 };
   }
 
   _render() {
-    const { Wd, R, P, K } = this._dims();
+    const { Wd, R, P, E, K } = this._dims();
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
@@ -717,7 +718,7 @@ class NeumorphicSwitchCard extends HTMLElement {
         .rail { position: absolute; inset: 0; border-radius: ${R / 2}px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; overflow: hidden; }
         .fill { position: absolute; left: ${P}px; top: ${P}px; bottom: ${P}px; width: 0; border-radius: ${(R - 2 * P) / 2}px; overflow: hidden; transition: width .25s ease; box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--c-light) 50%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; width: ${Wd - 2 * P}px; }
-        .knob { position: absolute; top: ${P}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -2px -2px 4px color-mix(in srgb, var(--c-light) 90%, transparent), 2px 2px 4px var(--c-s2); transition: transform .25s ease; pointer-events: none; }
+        .knob { position: absolute; top: ${-E}px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: -2px -2px 4px color-mix(in srgb, var(--c-light) 90%, transparent), 2px 2px 4px var(--c-s2); transition: transform .25s ease; pointer-events: none; }
         .box.drag .fill, .box.drag .knob { transition: none; }
       </style>
       <ha-card>
@@ -741,7 +742,7 @@ class NeumorphicSwitchCard extends HTMLElement {
 
   _update() {
     const h = this._hass, c = this._config, st = h.states?.[c.entity];
-    const { Wd, P, K } = this._dims();
+    const { Wd, P, E, K } = this._dims();
     this._els.card.classList.toggle("dark", !!h.themes?.darkMode);
     const color = c.color || "#5dffb8";
     const grad = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : null;
@@ -749,8 +750,8 @@ class NeumorphicSwitchCard extends HTMLElement {
     const avail = !!st && st.state !== "unavailable";
     this._els.card.classList.toggle("na", !avail);
     const on = this._on();
-    const maxX = Wd - P - K;
-    const x = this._dragX != null ? Math.min(maxX, Math.max(P, this._dragX - K / 2)) : (on ? maxX : P);
+    const maxX = Wd + E - K;
+    const x = this._dragX != null ? Math.min(maxX, Math.max(-E, this._dragX - K / 2)) : (on ? maxX : -E);
     this.shadowRoot.querySelector(".fill").style.width = (on || this._dragX != null ? Math.max(0, x + K / 2 - P) : 0) + "px";
     this.shadowRoot.querySelector(".knob").style.transform = `translateX(${x}px)`;
     this.shadowRoot.querySelector(".gl").style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : color;
@@ -824,4 +825,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.12.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.12.3 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
