@@ -55,12 +55,12 @@ class NeumorphicThermostatCard extends HTMLElement {
         .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--nm-shade, rgba(13,39,80,.20)), inset -2px -2px 4px var(--nm-light, rgba(255,255,255,.9)); }
         .knob { position: absolute; inset: 23%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer, #d5dae2) 100%);
-          box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)), -2px -2px 4px var(--nm-light, rgba(255,255,255,.7)); }
+          box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)); }
         .knob::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
           box-shadow: 0 0 0 .6px var(--nm-shade, rgba(13,39,80,.18)); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transform: rotate(var(--a, 0deg)); transition: transform .15s ease-out; }
-        .dimple { position: absolute; top: 50%; left: 81%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a, 0deg))); border-radius: 50%;
+        .dimple { position: absolute; top: 50%; left: 81%; width: 14%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a, 0deg))); border-radius: 50%;
           background: linear-gradient(145deg, #d3d9e1 0%, #e6eaf0 55%, #f4f6f9 100%);
           box-shadow: inset 2px 2.5px 3px var(--nm-shade, rgba(13,39,80,.42)), inset -1px -1.5px 1.5px var(--nm-light, rgba(255,255,255,.9)), 1px 1.5px 0 var(--nm-light, rgba(255,255,255,.95)); }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -80,7 +80,6 @@ class NeumorphicThermostatCard extends HTMLElement {
       <ha-card>
         <div class="head"><span class="name"></span></div>
         <div class="dial">
-          <div class="plate"></div>
           <div class="well"></div>
           <svg viewBox="0 0 100 100">
             <defs>
@@ -97,7 +96,6 @@ class NeumorphicThermostatCard extends HTMLElement {
             <path class="track" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)" d="${arcPath(START, START + SWEEP, 33.8)}"></path>
             <path class="fill" fill="none" stroke-width="5.4" stroke-linecap="round" filter="url(#inl)"></path>
           </svg>
-          <div class="seat"></div>
           <div class="knob"></div>
           <div class="dimple-wrap"><div class="dimple"></div></div>
           <div class="center">
