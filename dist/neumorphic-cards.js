@@ -1,10 +1,10 @@
 /*! neumorphic-cards — cartes Lovelace neumorphiques (thermostat, …). MIT. */
 const NM = {
   bg: "var(--nm-bg, var(--card-background-color, #edf1f4))",
-  raised: "var(--nm-raised, -5px -5px 9px rgba(255,255,255,.9), 4px 4px 9px rgba(13,39,80,.18))",
-  inset: "var(--nm-inset, inset 4px 4px 8px rgba(13,39,80,.18), inset -4px -4px 8px rgba(255,255,255,.9))",
-  insetSm: "var(--nm-inset-sm, inset 2px 2px 5px rgba(13,39,80,.18), inset -2px -2px 5px rgba(255,255,255,.9))",
-  btn: "var(--nm-btn, -5px -5px 10px rgba(255,255,255,.9), 5px 5px 10px rgba(13,39,80,.15))",
+  raised: "var(--nm-raised, -5px -5px 9px rgba(255,255,255,.9), 4px 4px 9px var(--c-s2))",
+  inset: "var(--nm-inset, inset 4px 4px 8px var(--c-s2), inset -4px -4px 8px rgba(255,255,255,.9))",
+  insetSm: "var(--nm-inset-sm, inset 2px 2px 5px var(--c-s2), inset -2px -2px 5px rgba(255,255,255,.9))",
+  btn: "var(--nm-btn, -5px -5px 10px rgba(255,255,255,.9), 5px 5px 10px var(--c-s2))",
   btnBg: "var(--nm-btn-bg, var(--nm-bg, #edf1f4))",
   radius: "var(--nm-radius, 24px)",
   engrave: "var(--nm-engrave-text, 1px 1px 1px rgba(255,255,255,.9))",
@@ -68,19 +68,19 @@ class NeumorphicThermostatCard extends HTMLElement {
         .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
         .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
         .plate { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.raised}); }
-        .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 6px 7px 12px var(--nm-shade, rgba(13,39,80,.36)), inset -5px -5px 9px var(--nm-light, rgba(255,255,255,.95)); }
-        .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--nm-shade, rgba(13,39,80,.20)), inset -2px -2px 4px var(--nm-light, rgba(255,255,255,.9)); }
+        .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 6px 7px 12px var(--c-s1), inset -5px -5px 9px var(--c-light); }
+        .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--c-s2), inset -2px -2px 4px var(--c-light); }
         .knob { position: absolute; inset: 23%; border-radius: 50%;
-          background: linear-gradient(145deg, var(--nm-light, #ffffff) 0%, var(--nm-knob-chamfer-mid, #f3f5f8) 55%, var(--nm-knob-chamfer, #e1e6ec) 100%);
-          box-shadow: 10px 14px 20px var(--nm-shade-lg, rgba(13,39,80,.38)); }
+          background: linear-gradient(145deg, var(--c-light) 0%, var(--c-ch1) 55%, var(--c-ch2) 100%);
+          box-shadow: 10px 14px 20px var(--c-s1); }
         .knob::before { content: ""; position: absolute; inset: 3%; border-radius: 50%;
           background: linear-gradient(145deg, var(--nm-knob-hi, #f6f8fa) 0%, ${NM.bg} 60%, var(--nm-knob-edge, #e4e8ee) 100%);
-          box-shadow: 1px 1px 1.5px -.5px var(--nm-shade, rgba(13,39,80,.10)); }
+          box-shadow: 1px 1px 1.5px -.5px var(--c-s3); }
         .dimple-wrap { position: absolute; inset: 23%; border-radius: 50%; pointer-events: none; transform: rotate(var(--a, 0deg)); transition: transform .15s ease-out; }
         .dimple { position: absolute; top: 50%; left: 89%; width: 14%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a, 0deg))); border-radius: 50%;
           background: ${NM.bg}; box-shadow: ${NM.insetSm}; }
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-        .track { stroke: var(--nm-shade, rgba(13,39,80,.13)); }
+        .track { stroke: var(--c-s3); }
         .center { position: absolute; inset: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
         .label { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
         .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -89,16 +89,21 @@ class NeumorphicThermostatCard extends HTMLElement {
         .row { display: flex; justify-content: center; gap: 22px; margin-top: -4px; position: relative; }
         .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--primary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
         .round:active { box-shadow: ${NM.insetSm}; background: ${NM.bg}; }
-        ha-card { position: relative; }
+        ha-card { position: relative;
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --c-ch1: #f3f5f8; --c-ch2: #e1e6ec; }
+        ha-card.dark { --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent);
+          --c-ch1: #2c2f35; --c-ch2: #1c1e22; }
         .power { position: absolute; top: 14px; left: 16px; width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
         .power.on { background: ${NM.bg}; box-shadow: ${NM.insetSm}; color: var(--nm-power-color, var(--primary-color)); }
         .power.hidden { display: none; }
-        .led { position: absolute; top: 26px; right: 28px; width: 14px; height: 14px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.38)), inset -2px -2px 3px var(--nm-light, rgba(255,255,255,.95)), 0 0 0 1px rgba(13,39,80,.06); }
-        .led::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.45), inset -1px -1px 1.5px rgba(255,255,255,.5); transition: background .3s, box-shadow .3s; }
-        .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led, #3fb98f) 70%, #fff) 0%, var(--led, #3fb98f) 55%, color-mix(in srgb, var(--led, #3fb98f) 75%, #000) 100%); box-shadow: inset 1.5px 1.5px 2.5px rgba(13,39,80,.4), inset -1px -1px 1.5px rgba(255,255,255,.35), 0 0 4px 0 color-mix(in srgb, var(--led, #3fb98f) 60%, transparent); }
+        .led { position: absolute; top: 26px; right: 28px; width: 14px; height: 14px; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 2px 3px var(--c-s1), inset -2px -2px 3px var(--c-light), 0 0 0 1px var(--c-s3); }
+        .led::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: radial-gradient(circle at 60% 62%, rgba(150,160,175,.35), rgba(110,120,135,.45)); box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 1.5px var(--c-light); transition: background .3s, box-shadow .3s; }
+        .led.on::after { background: radial-gradient(circle at 62% 64%, color-mix(in srgb, var(--led, #3fb98f) 70%, #fff) 0%, var(--led, #3fb98f) 55%, color-mix(in srgb, var(--led, #3fb98f) 75%, #000) 100%); box-shadow: inset 1.5px 1.5px 2.5px var(--c-s1), inset -1px -1px 1.5px var(--c-light), 0 0 4px 0 color-mix(in srgb, var(--led, #3fb98f) 60%, transparent); }
         .led::before { content: ""; position: absolute; z-index: 1; top: 2.8px; left: 3.1px; width: 4.4px; height: 2.6px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,.95), rgba(255,255,255,0) 75%); transform: rotate(-35deg); opacity: .35; transition: opacity .3s; pointer-events: none; }
         .led.on::before { opacity: 1; }
-        .led.on { box-shadow: inset 2px 2px 3px var(--nm-shade, rgba(13,39,80,.38)), inset -2px -2px 3px var(--nm-light, rgba(255,255,255,.95)), 0 0 0 1px rgba(13,39,80,.06), 0 0 9px 1px color-mix(in srgb, var(--led, #3fb98f) 28%, transparent), 0 0 18px 3px color-mix(in srgb, var(--led, #3fb98f) 12%, transparent); }
+        .led.on { box-shadow: inset 2px 2px 3px var(--c-s1), inset -2px -2px 3px var(--c-light), 0 0 0 1px var(--c-s3), 0 0 9px 1px color-mix(in srgb, var(--led, #3fb98f) 28%, transparent), 0 0 18px 3px color-mix(in srgb, var(--led, #3fb98f) 12%, transparent); }
         .led.hidden { display: none; }
         .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
         .mode { border: none; cursor: pointer; padding: 0 16px; height: 36px; border-radius: var(--nm-radius-sm, 14px); background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.btn}); color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 600; text-shadow: ${NM.engrave}; }
@@ -116,7 +121,7 @@ class NeumorphicThermostatCard extends HTMLElement {
                 <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
                 <feOffset in="inv" dx="0.5" dy="0.6" result="o1"/>
                 <feGaussianBlur in="o1" stdDeviation="0.25" result="b1"/>
-                <feFlood flood-color="#0d2750" flood-opacity="0.55" result="c1"/>
+                <feFlood style="flood-color: var(--c-ink)" flood-opacity="0.55" result="c1"/>
                 <feComposite in="c1" in2="b1" operator="in" result="s1"/>
                 <feComposite in="s1" in2="SourceAlpha" operator="in" result="in1"/>
                 <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="in1"/></feMerge>
@@ -142,7 +147,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         <div class="modes presets"></div>
       </ha-card>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
-    this._els = { name: $(".name"), fill: $(".fill"), grad: $(".grad"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), led: $(".led"), dial: $(".dial") };
+    this._els = { card: $("ha-card"), name: $(".name"), fill: $(".fill"), grad: $(".grad"), dimple: $(".dimple-wrap"), target: $(".target"), current: $(".current"), modes: $(".modes:not(.presets)"), presets: $(".presets"), power: $(".power"), led: $(".led"), dial: $(".dial") };
     this._els.power.addEventListener("click", () => this._togglePower());
     $(".minus").addEventListener("click", () => this._nudge(-1));
     $(".plus").addEventListener("click", () => this._nudge(1));
@@ -207,6 +212,7 @@ class NeumorphicThermostatCard extends HTMLElement {
     }
     this._els.dimple.style.setProperty("--a", `${ang}deg`);
     const off = st.state === "off";
+    this._els.card.classList.toggle("dark", !!this._hass.themes?.darkMode);
     this._els.target.innerHTML = off ? "—" : `${this._fmt(value)}<small>°C</small>`;
     this._els.current.textContent = a.current_temperature != null ? `${this._fmt(a.current_temperature)} °C` : "";
     // bouton marche / arrêt
@@ -319,4 +325,4 @@ window.customCards.push({
   description: "Thermostat rotatif à gorge creusée, bouton en relief et repère.",
   preview: false,
 });
-console.info("%c NEUMORPHIC-CARDS %c 0.7.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.7.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
