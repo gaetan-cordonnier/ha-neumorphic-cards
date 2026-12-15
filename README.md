@@ -78,10 +78,12 @@ entities:
     step: 5
 show_value: true            # valeur au-dessus de chaque jauge
 show_name: true             # nom sous chaque jauge
+show_ticks: true            # petits repères le long du rail (false pour les masquer)
+show_knob: true             # poignée ronde en relief au bout du remplissage (false pour la masquer)
 readonly: false             # true : aucune jauge réglable
 ```
 
-Le remplissage prend les couleurs du dégradé selon la position le long du rail (les valeurs faibles restent dans les couleurs du bas). Les entités `number` et `input_number` sont réglables au doigt ou à la souris ; les capteurs sont en lecture seule.
+Le remplissage prend les couleurs du dégradé selon la position le long du rail (les valeurs faibles restent dans les couleurs du bas). Les graduations et la poignée sont identiques à celles de la jauge horizontale et se désactivent séparément (`show_ticks`, `show_knob`). Les entités `number` et `input_number` sont réglables au doigt ou à la souris ; les capteurs sont en lecture seule.
 
 ## Jauge horizontale
 
@@ -104,7 +106,8 @@ height: 44                    # hauteur du rail en px (défaut 44)
 show_name: true
 show_value: true              # valeur dans le remplissage
 show_max: true                # valeur maximale à droite du rail
-show_ticks: true              # petits repères
+show_ticks: true              # petits repères (false pour les masquer)
+show_knob: true               # poignée ronde en relief (false pour la masquer)
 readonly: false
 ```
 
