@@ -16,6 +16,7 @@ variables and also work without it, thanks to built-in fallback values.
 | Dishwasher (program, delayed start, drying option, estimates, gradient progress) | `custom:neumorphic-dishwasher-card` |
 | Freezer (temperature rail, optional super freeze / eco / light toggles) | `custom:neumorphic-freezer-card` |
 | Washing machine (status, gradient progress, end time, start now / at a time, stop) | `custom:neumorphic-washer-card` |
+| Maintenance (due date, progress rail, "Done" button; or printer ink levels) | `custom:neumorphic-maintenance-card` |
 
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
@@ -158,6 +159,44 @@ inactive: false                                    # true: card grayed out and n
 Only `status` is required; the buttons and the end-time section appear when their entity is set. The status
 names are shown in French (`running` = "Lavage en cours"...). While a cycle runs, Now, At time and power-off are
 disabled, the icon turns green and Stop becomes active. Each action asks for a confirmation (`window.confirm`).
+
+## Maintenance
+
+```yaml
+type: custom:neumorphic-maintenance-card
+name: Coffee grinder                          # optional
+entity: sensor.maintenance_coffee_grinder     # required: days left (number, negative = late); attribute `echeance` = due date text
+every: every 2 months                         # optional text shown with the due date
+period_days: 61                               # optional: length of the period, for the progress rail
+done: input_datetime.maintenance_done_grinder # optional: date of the last maintenance
+done_script: script.maintenance_done          # run by "Done" with data `date_entretien: <done>`
+confirm: true                                 # false: no confirmation before "Done"
+confirm_text: "Maintenance done today?"       # optional
+soon_days: 7                                  # orange at this many days or fewer
+icon: mdi:coffee
+inactive: false
+```
+
+The remaining time reads "in N days", "tomorrow", "to do today" or "N days late"; green when on time, orange within
+`soon_days`, red when late. If the sensor is not a number, the card shows its `texte` attribute and reads the state
+(`vert`, `orange`, `rouge`) as the colour. A long press on "Done" opens the `done` entity. The button is disabled
+without `done` and `done_script`.
+
+Printer mode (ink levels):
+
+```yaml
+type: custom:neumorphic-maintenance-card
+name: Printer
+status: sensor.printer                        # optional: `state_reason` attribute (media-low, media-empty, media-jam) for the paper line
+low: 10                                       # percent at or under which a cartridge is "to replace"
+inks:
+  - { name: Black,   entity: sensor.printer_black,   color: "#212121" }
+  - { name: Cyan,    entity: sensor.printer_cyan,    color: "#00bcd4" }
+  - { name: Magenta, entity: sensor.printer_magenta, color: "#e91e63" }
+  - { name: Yellow,  entity: sensor.printer_yellow,  color: "#ffeb3b" }
+```
+
+The labels of the card are in French.
 
 ## Installation (HACS)
 

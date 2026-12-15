@@ -1685,4 +1685,134 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.17.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// ─────────────────────────────────────────────────────────────────────────────
+// Entretien : échéance d'une tâche (rail d'avancement, bouton « Fait ») ou niveaux d'encre d'une imprimante
+// ─────────────────────────────────────────────────────────────────────────────
+class NeumorphicMaintenanceCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const e = Object.keys(hass?.states || {}).find((k) => k.startsWith("sensor.") && /entretien/i.test(k));
+    return { type: "custom:neumorphic-maintenance-card", name: "Entretien", entity: e || "sensor.entretien_exemple", every: "tous les 2 mois", period_days: 61 };
+  }
+
+  setConfig(config) {
+    if (!config || (!config.entity && !config.inks)) throw new Error("L'option « entity » est obligatoire (ou « inks » pour une imprimante).");
+    this._config = { soon_days: 7, low: 10, confirm: true, ...config };
+    this._built = false;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._render();
+  }
+
+  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  getCardSize() { return 3; }
+
+  _render() {
+    const c = this._config, ink = Array.isArray(c.inks);
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; height: 100%; }
+        ha-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
+          --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
+          --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
+          --st: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --st: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+        ha-card.soon { --st: #e0a030; } ha-card.late { --st: #e0603a; }
+        ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
+        [hidden] { display: none !important; }
+        .top { display: flex; align-items: center; gap: 10px; }
+        .ic { width: 38px; height: 38px; border-radius: 50%; background: ${NM.bg}; box-shadow: ${NM.insetSm}; display: flex; align-items: center; justify-content: center; flex: none; color: var(--st); --mdc-icon-size: 20px; }
+        .nm { font-size: 14px; font-weight: 700; line-height: 1.2; }
+        .big { font-size: 21px; font-weight: 800; margin: 14px 2px 2px; color: var(--st); line-height: 1.15; }
+        .big.sm { font-size: 17px; }
+        .sub { font-size: 12px; opacity: .85; margin: 0 2px; }
+        .mr { height: 14px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; padding: 3px; margin: 12px 2px 0; }
+        .mr i { display: block; height: 100%; border-radius: 999px; background: var(--st); transition: width .35s ease; }
+        .fait { margin-top: auto; padding-top: 14px; }
+        .btn { width: 100%; height: 40px; border: 0; border-radius: 20px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
+          font: inherit; font-size: 14px; font-weight: 700; color: var(--st); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 18px; -webkit-tap-highlight-color: transparent; }
+        .btn:disabled { opacity: .4; cursor: default; }
+        .btn:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+        .inks { margin: 12px 2px 0; display: grid; gap: 7px; }
+        .inks > div { display: grid; grid-template-columns: 54px 1fr 36px; align-items: center; font-size: 12px; gap: 8px; }
+        .inks .r { height: 12px; border-radius: 999px; background: ${NM.bg}; box-shadow: ${NM.insetSm}; padding: 2px; }
+        .inks .r i { display: block; height: 100%; border-radius: 999px; transition: width .35s ease; }
+        .inks .v { text-align: right; }
+        .pap { margin-top: auto; padding-top: 10px; }
+      </style>
+      <ha-card>
+        <div class="top"><span class="ic"><ha-icon icon="${c.icon || (ink ? "mdi:printer" : "mdi:wrench-clock")}"></ha-icon></span><span class="nm"></span></div>
+        <div class="big"></div><div class="sub"></div>
+        ${ink ? `<div class="inks"></div><div class="sub pap"></div>` : `<div class="mr" hidden><i></i></div><div class="fait"><button class="btn"><ha-icon icon="mdi:check"></ha-icon>Fait</button></div>`}
+      </ha-card>`;
+    const q = (x) => this.shadowRoot.querySelector(x);
+    this._e = { card: q("ha-card"), nm: q(".nm"), big: q(".big"), sub: q(".sub"), mr: q(".mr"), bar: q(".mr i"), btn: q(".btn"), inks: q(".inks"), pap: q(".pap") };
+    if (this._e.btn) {
+      const b = this._e.btn; let t = null, held = false;
+      b.addEventListener("pointerdown", () => { held = false; t = setTimeout(() => { held = true; if (c.done) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: c.done } })); }, 700); });
+      const up = () => clearTimeout(t);
+      b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+      b.addEventListener("click", () => {
+        if (held) { held = false; return; }
+        if (!c.done_script || !c.done || !this._hass) return;
+        if (c.confirm && !window.confirm(c.confirm_text || `« ${c.name || "Entretien"} » : entretien fait aujourd’hui ?`)) return;
+        this._hass.callService("script", c.done_script.split(".")[1], { date_entretien: c.done });
+      });
+    }
+    this._built = true;
+    if (this._hass) this._update();
+  }
+
+  _st(id) { return id ? this._hass?.states?.[id] : undefined; }
+  _num(id) { const s = this._st(id); if (!s || s.state === "unavailable" || s.state === "unknown") return undefined; const n = parseFloat(String(s.state).replace(",", ".")); return isNaN(n) ? undefined : n; }
+
+  _update() {
+    if (!this._built) return;
+    const c = this._config, e = this._e;
+    e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    e.card.classList.toggle("off", !!c.inactive);
+    e.nm.textContent = c.name ?? this._st(c.entity)?.attributes?.friendly_name ?? "Entretien";
+    if (Array.isArray(c.inks)) return this._updateInks();
+    const s = this._st(c.entity), a = s?.attributes || {};
+    let j = this._num(c.entity), txt, level;
+    if (j === undefined && s) {
+      const t = String(a.texte ?? "").toLowerCase(), m = t.match(/\d+/);
+      j = /demain/.test(t) ? 1 : /aujourd/.test(t) ? 0 : m ? (/retard/.test(t) ? -Number(m[0]) : Number(m[0])) : undefined;
+      txt = a.texte ?? (s.state === "unavailable" ? "Indisponible" : "–");
+      level = { rouge: "late", orange: "soon", vert: "ok" }[String(s.state).toLowerCase()];
+    } else if (j !== undefined) {
+      txt = j > 1 ? `dans ${j} jours` : j === 1 ? "demain" : j === 0 ? "à faire aujourd’hui" : j === -1 ? "en retard d’un jour" : `en retard de ${-j} jours`;
+    } else txt = !s ? "Entité introuvable" : "–";
+    if (!level) level = j === undefined ? "ok" : j < 0 ? "late" : j <= Number(c.soon_days) ? "soon" : "ok";
+    e.card.classList.toggle("soon", level === "soon"); e.card.classList.toggle("late", level === "late");
+    e.big.textContent = txt;
+    e.sub.textContent = [c.every, a.echeance ? "échéance " + a.echeance : ""].filter(Boolean).join(" · ");
+    const P = Number(c.period_days);
+    e.mr.hidden = !(P > 0 && j !== undefined);
+    if (!e.mr.hidden) e.bar.style.width = Math.max(8, Math.min(100, ((P - j) / P) * 100)) + "%";
+    const d = this._st(c.done);
+    e.btn.disabled = !c.done_script || !d || d.state === "unavailable";
+  }
+
+  _updateInks() {
+    const c = this._config, e = this._e, low = Number(c.low);
+    const rows = c.inks.map((k) => ({ ...k, v: this._num(k.entity) }));
+    const bad = rows.filter((k) => k.v !== undefined && k.v <= low).map((k) => k.name);
+    const stS = this._st(c.status), reason = String(stS?.attributes?.state_reason ?? "");
+    const vide = /media-empty|media-needed/.test(reason), peu = /media-low/.test(reason), bourr = /media-jam/.test(reason);
+    const level = bad.length || vide || bourr ? "late" : peu ? "soon" : "ok";
+    e.card.classList.toggle("soon", level === "soon"); e.card.classList.toggle("late", level === "late");
+    e.big.textContent = bad.length ? "À remplacer : " + bad.join(", ") : "Niveaux d’encre corrects";
+    e.big.classList.add("sm"); e.sub.hidden = true;
+    const html = rows.map((k) => `<div><span>${k.name}</span><span class="r"><i style="width:${k.v === undefined ? 0 : Math.max(0, Math.min(100, k.v))}%;background:${k.color || "var(--st)"}"></i></span><span class="v">${k.v === undefined ? "–" : Math.round(k.v) + " %"}</span></div>`).join("");
+    if (e.inks.innerHTML !== html) e.inks.innerHTML = html;
+    e.pap.textContent = "Papier : " + (bourr ? "bourrage" : vide ? "bac vide" : peu ? "presque vide" : "aucune alerte");
+  }
+}
+customElements.define("neumorphic-maintenance-card", NeumorphicMaintenanceCard);
+window.customCards.push({
+  type: "neumorphic-maintenance-card",
+  name: "Entretien neumorphique",
+  description: "Tâche d'entretien : échéance, rail d'avancement, bouton « Fait » avec confirmation ; ou niveaux d'encre d'une imprimante.",
+  preview: false,
+});
+
+console.info("%c NEUMORPHIC-CARDS %c 0.18.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
