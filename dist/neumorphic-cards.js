@@ -365,7 +365,7 @@ class NeumorphicGaugeCard extends HTMLElement {
 
   setConfig(config) {
     if (!Array.isArray(config.entities) || !config.entities.length) throw new Error("`entities` est requis (liste d'entités)");
-    this._config = { height: 170, show_value: true, show_name: true, ...config };
+    this._config = { height: 170, show_value: true, show_name: true, show_ticks: true, show_knob: true, ...config };
     this._items = config.entities.map((e) => (typeof e === "string" ? { entity: e } : e));
     this._built = false;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
@@ -388,17 +388,21 @@ class NeumorphicGaugeCard extends HTMLElement {
         .row { display: flex; justify-content: space-evenly; align-items: flex-end; gap: 6px; }
         .g { display: flex; flex-direction: column; align-items: center; min-width: 54px; flex: 1 1 0; max-width: 110px; }
         .val { font-size: 14px; font-weight: 600; height: 20px; line-height: 20px; margin-bottom: 8px; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; white-space: nowrap; }
-        .rail { position: relative; width: 38px; height: ${H}px; border-radius: 19px; background: ${NM.bg}; box-shadow: ${NM.inset}; touch-action: none; user-select: none; -webkit-user-select: none; }
-        .rail.set { cursor: pointer; }
+        .wrap { position: relative; width: 48px; height: ${H + 10}px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .wrap.set { cursor: pointer; }
+        .rail { position: absolute; left: 5px; top: 5px; width: 38px; height: ${H}px; border-radius: 19px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
+        .ticks { position: absolute; inset: 0; }
+        .tick { position: absolute; left: 50%; width: 14px; height: 2px; margin: 0 0 -1px -7px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; right: 5px; bottom: 5px; border-radius: 14px; min-height: 0; transition: height .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2), 1px 1px 2px var(--c-s3); }
-        .rail.drag .fill { transition: none; }
+        .knob { position: absolute; left: 0; bottom: 0; width: 48px; height: 48px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; transition: transform .35s ease; pointer-events: none; }
+        .wrap.drag .fill, .wrap.drag .knob { transition: none; }
         .name { margin-top: 10px; font-size: 12.5px; text-align: center; line-height: 1.25; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; max-width: 100%; overflow-wrap: anywhere; }
         ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); margin-top: 8px; }
       </style>
       <ha-card>
         ${this._config.title ? `<div class="title">${this._config.title}</div>` : ""}
         <div class="row">
-          ${this._items.map((_, i) => `<div class="g" data-i="${i}"><div class="val"></div><div class="rail"><div class="fill"></div></div>${this._items[i].icon ? `<ha-icon icon="${this._items[i].icon}"></ha-icon>` : ""}<div class="name"></div></div>`).join("")}
+          ${this._items.map((_, i) => `<div class="g" data-i="${i}"><div class="val"></div><div class="wrap"><div class="rail"><div class="ticks"></div><div class="fill"></div></div>${this._config.show_knob === false ? "" : `<div class="knob"></div>`}</div>${this._items[i].icon ? `<ha-icon icon="${this._items[i].icon}"></ha-icon>` : ""}<div class="name"></div></div>`).join("")}
         </div>
       </ha-card>`;
     this._els = { card: this.shadowRoot.querySelector("ha-card"), g: [...this.shadowRoot.querySelectorAll(".g")] };
@@ -420,7 +424,7 @@ class NeumorphicGaugeCard extends HTMLElement {
 
   _fill(i, o) {
     const grad = it_grad(o.it, this._config);
-    const H = (Number(this._config.height) || 170) - 10;
+    const H = (Number(this._config.height) || 170) - (this._config.show_knob === false ? 10 : 24);
     if (grad) {
       const c = grad.map((x) => x);
       return `background-image: linear-gradient(to top, ${c.join(", ")}); background-size: 100% ${H}px; background-position: bottom; background-repeat: no-repeat;`;
@@ -430,19 +434,28 @@ class NeumorphicGaugeCard extends HTMLElement {
 
   _update() {
     this._els.card.classList.toggle("dark", !!this._hass.themes?.darkMode);
-    const H = (Number(this._config.height) || 170) - 10;
+    const HH = Number(this._config.height) || 170;
+    const knob = this._config.show_knob !== false;
     this._els.g.forEach((g, i) => {
       const o = this._opts(i);
       const raw = this._pending[i] ?? parseFloat(o.st?.state);
       const ok = !isNaN(raw);
       const frac = ok ? Math.min(1, Math.max(0, (raw - o.min) / (o.max - o.min || 1))) : 0;
       const fill = g.querySelector(".fill");
-      // une pilule minimale reste visible dès que la valeur n'est pas nulle
-      const px = ok && frac > 0 ? Math.max(28, frac * H) : 0;
+      // avec la poignée, le remplissage s'arrête au centre de celle-ci ; sans, une pilule minimale reste visible
+      const cy = 24 + frac * (HH + 10 - 48);
+      const px = knob ? (ok && frac > 0 ? Math.max(0, cy - 10) : 0) : (ok && frac > 0 ? Math.max(28, frac * (HH - 10)) : 0);
+      const kn = g.querySelector(".knob");
+      if (kn) kn.style.transform = `translateY(${-(cy - 24)}px)`;
+      const tk = g.querySelector(".ticks");
+      if (this._config.show_ticks && !tk.childElementCount) {
+        const e = knob ? 24 : 10, span = (knob ? HH + 10 - 48 : HH - 10);
+        for (let k = 1; k < 10; k++) { const t = document.createElement("div"); t.className = "tick"; t.style.bottom = (e - 5 + (k / 10) * span) + "px"; tk.appendChild(t); }
+      } else if (!this._config.show_ticks) tk.innerHTML = "";
       fill.style.height = px + "px";
       fill.style.cssText += this._fill(i, o);
       fill.style.display = px ? "" : "none";
-      g.querySelector(".rail").classList.toggle("set", o.settable);
+      g.querySelector(".wrap").classList.toggle("set", o.settable);
       if (this._config.show_value) {
         const v = g.querySelector(".val");
         if (this._pending[i] != null) v.textContent = `${this._fmtNum(raw, o.step)}${o.it.unit ?? o.a.unit_of_measurement ? " " + (o.it.unit ?? o.a.unit_of_measurement) : ""}`;
@@ -458,10 +471,11 @@ class NeumorphicGaugeCard extends HTMLElement {
   }
 
   _bind(g, i) {
-    const rail = g.querySelector(".rail");
+    const rail = g.querySelector(".wrap");
     const val = (e) => {
       const o = this._opts(i), r = rail.getBoundingClientRect();
-      const f = Math.min(1, Math.max(0, 1 - (e.clientY - r.top - 5) / (r.height - 10)));
+      const e0 = this._config.show_knob === false ? 10 : 24;
+      const f = Math.min(1, Math.max(0, 1 - (e.clientY - r.top - e0) / (r.height - 2 * e0)));
       const v = Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step));
       return Math.round(v * 1000) / 1000;
     };
@@ -508,7 +522,7 @@ class NeumorphicSliderCard extends HTMLElement {
   setConfig(config) {
     const list = config.entities || (config.entity ? [config.entity] : null);
     if (!Array.isArray(list) || !list.length) throw new Error("`entity` ou `entities` est requis");
-    this._config = { height: 44, show_name: true, show_value: true, show_max: true, show_ticks: true, ...config };
+    this._config = { height: 44, show_name: true, show_value: true, show_max: true, show_ticks: true, show_knob: true, ...config };
     this._items = config.entities
       ? list.map((e) => (typeof e === "string" ? { entity: e } : e))
       : [{ entity: config.entity, name: config.name, icon: config.icon, unit: config.unit }];
@@ -551,7 +565,7 @@ class NeumorphicSliderCard extends HTMLElement {
         ${this._items.map((it, i) => `<div class="row" data-i="${i}">
           ${this._config.show_name ? `<div class="head">${it.icon ? `<ha-icon icon="${it.icon}"></ha-icon>` : ""}<span class="name"></span></div>` : ""}
           <div class="box"><div class="rail"><div class="ticks"></div>${this._config.show_max ? `<div class="max"></div>` : ""}<div class="fill"><div class="gl"></div></div></div>
-            ${this._config.show_value ? `<div class="val"></div>` : ""}<div class="knob"></div></div></div>`).join("")}
+            ${this._config.show_value ? `<div class="val"></div>` : ""}${this._config.show_knob === false ? "" : `<div class="knob"></div>`}</div></div>`).join("")}
       </ha-card>`;
     this._els = { card: this.shadowRoot.querySelector("ha-card"), rows: [...this.shadowRoot.querySelectorAll(".row")] };
     this._els.rows.forEach((r, i) => this._bind(r, i));
@@ -584,7 +598,8 @@ class NeumorphicSliderCard extends HTMLElement {
 
   _update() {
     this._els.card.classList.toggle("dark", !!this._hass.themes?.darkMode);
-    const R = Number(this._config.height) || 44, K = R + 10;
+    const R = Number(this._config.height) || 44;
+    const K = this._config.show_knob === false ? 10 : R + 10;
     this._els.rows.forEach((row, i) => {
       const o = this._opts(i);
       const box = row.querySelector(".box"), rail = row.querySelector(".rail");
@@ -594,8 +609,10 @@ class NeumorphicSliderCard extends HTMLElement {
       const ok = !isNaN(raw);
       const frac = ok ? Math.min(1, Math.max(0, (raw - o.min) / (o.max - o.min || 1))) : 0;
       const cx = K / 2 + frac * (W - K);
-      row.querySelector(".fill").style.width = Math.max(0, cx - 5) + "px";
-      row.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
+      let fw = Math.max(0, cx - 5);
+      if (this._config.show_knob === false && frac > 0) fw = Math.max(R - 10, fw);
+      row.querySelector(".fill").style.width = fw + "px";
+      const kn = row.querySelector(".knob"); if (kn) kn.style.transform = `translateX(${cx - K / 2}px)`;
       const gl = row.querySelector(".gl"), grad = it_grad(o.it, this._config);
       gl.style.width = (W - 10) + "px";
       gl.style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : (o.it.color || this._config.color || "var(--primary-color, #3fb98f)");
@@ -620,7 +637,7 @@ class NeumorphicSliderCard extends HTMLElement {
   _bind(row, i) {
     const box = row.querySelector(".box");
     const val = (e) => {
-      const o = this._opts(i), r = box.getBoundingClientRect(), K = (Number(this._config.height) || 44) + 10;
+      const o = this._opts(i), r = box.getBoundingClientRect(), K = this._config.show_knob === false ? 10 : (Number(this._config.height) || 44) + 10;
       const f = Math.min(1, Math.max(0, (e.clientX - r.left - K / 2) / (r.width - K)));
       const v = Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step));
       return Math.round(v * 1000) / 1000;
@@ -651,4 +668,4 @@ window.customCards.push({
   preview: false,
 });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.10.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.11.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
