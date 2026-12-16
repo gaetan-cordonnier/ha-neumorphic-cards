@@ -559,7 +559,7 @@ class NeumorphicSliderCard extends HTMLElement {
         .max { position: absolute; right: ${R / 2 + 2}px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K - R) / 2}px; height: ${R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K - R) / 2}px; height: ${R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { position: absolute; top: 0; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -878,7 +878,7 @@ class NeumorphicCoverCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K + 6 - R) / 2}px; height: ${R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K + 6 - R) / 2}px; height: ${R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { position: absolute; top: 3px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1090,7 +1090,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1383,7 +1383,7 @@ class NeumorphicFreezerCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1576,7 +1576,7 @@ class NeumorphicWasherCard extends HTMLElement {
         .rail { position: absolute; left: 0; right: 0; top: 5px; height: ${GAUGE_R}px; border-radius: ${GAUGE_R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .line { display: flex; align-items: center; justify-content: space-between; margin: 0 4px; font-size: 14px; font-weight: 600; }
         .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
@@ -1844,7 +1844,7 @@ const EV_BASE_CSS = `
   .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
   .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
   .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
   .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
   .box.set { cursor: pointer; } .box.drag .fill, .box.drag .knob { transition: none; }
   .ends { display: flex; justify-content: space-between; margin: 0 10px; font-size: 12px; opacity: .75; }
@@ -2747,4 +2747,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.5 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.6 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
