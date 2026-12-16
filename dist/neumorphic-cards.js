@@ -41,7 +41,7 @@ function gradAt(stops, t) {
 }
 
 // Jauges des cartes électroménager / borne / véhicule : rail de GAUGE_R px, sans poignée (GAUGE_K = marge de calcul)
-const GAUGE_R = 33, GAUGE_K = 10;
+const GAUGE_R = 31, GAUGE_K = 10;
 
 class NeumorphicThermostatCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -2761,4 +2761,4 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
   };
 }
 
-console.info("%c NEUMORPHIC-CARDS %c 0.27.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.27.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
