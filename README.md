@@ -305,6 +305,7 @@ name: Alarm                             # optional
 modes: [armed_away, armed_night, armed_vacation]   # also armed_home, armed_custom_bypass
 show_keypad: true                       # keypad shown only if the entity requires a code
 keypad_always: false                    # true: keypad always shown, even if no code is required
+keypad_scale: 1                         # keypad size factor (0.9 = 10 % smaller, for small screens); the typed dots are teal in dark mode
 readonly: false
 color: "#5dffb8"
 inactive: false
@@ -492,8 +493,8 @@ color: "#5dffb8"                # color of the lit rail (default: #5dffb8, like 
 gradient:                       # optional: gradient instead of `color`
   - "#5dffb8"
   - "#e6e96f"
-width: 56                       # toggle size in px (default 56 x 32, like a standard toggle)
-height: 32
+width: 48                       # toggle size in px (default 48 x 26); a tap anywhere on the card toggles it, no dragging
+height: 26
 show_icon: true
 show_name: true
 show_state: true                # state text under the name
@@ -526,6 +527,7 @@ entities:
     name: Bedroom
     icon: mdi:door-closed         # optional per entity (also icon_open)
     battery: sensor.window_bedroom_battery  # optional: small LED showing the battery level
+closed_label: Tout fermé   # optional: header text when everything is closed (e.g. "Tous fermés", "Toutes fermées")
 battery_low: 40       # at or below: orange LED (default 40)
 battery_critical: 20  # at or below: red LED (default 20); otherwise green
 ```
