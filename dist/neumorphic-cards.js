@@ -559,7 +559,7 @@ class NeumorphicSliderCard extends HTMLElement {
         .max { position: absolute; right: ${R / 2 + 2}px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K - R) / 2}px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K - R) / 2}px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { position: absolute; top: 0; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -876,7 +876,7 @@ class NeumorphicCoverCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K + 6 - R) / 2}px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${R / 2 + 2}px; top: ${(K + 6 - R) / 2}px; height: ${R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { position: absolute; top: 3px; left: 0; width: ${K}px; height: ${K}px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1088,7 +1088,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1378,7 +1378,7 @@ class NeumorphicFreezerCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1571,7 +1571,7 @@ class NeumorphicWasherCard extends HTMLElement {
         .rail { position: absolute; left: 0; right: 0; top: 5px; height: ${GAUGE_R}px; border-radius: ${GAUGE_R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .line { display: flex; align-items: center; justify-content: space-between; margin: 0 4px; font-size: 14px; font-weight: 600; }
         .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
@@ -1836,7 +1836,7 @@ const EV_BASE_CSS = `
   .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
   .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
   .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.28); pointer-events: none; white-space: nowrap; }
+  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
   .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
   .box.set { cursor: pointer; } .box.drag .fill, .box.drag .knob { transition: none; }
   .ends { display: flex; justify-content: space-between; margin: 0 10px; font-size: 12px; opacity: .75; }
@@ -2134,6 +2134,8 @@ class NeumorphicAlarmCard extends HTMLElement {
         .modes { display: grid; grid-template-columns: repeat(${ms.length + 1}, 1fr); gap: 8px; margin-top: 16px; padding: 8px; border-radius: 26px; background: ${NM.bg}; box-shadow: ${NM.inset}; }
         .m { height: 64px; border: 0; border-radius: 20px; background: transparent; color: var(--secondary-text-color); text-shadow: inherit; font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
         .m.on { background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 62%, #fff), color-mix(in srgb, var(--acc) 78%, var(--acct))); box-shadow: inset 2px 2px 5px rgba(13,39,80,.22), inset -1px -1px 2px rgba(255,255,255,.35); color: #fff; text-shadow: 0 1px 1px rgba(13,60,40,.35); }
+        .m.wait { animation: alwait 1.1s ease-in-out infinite alternate; }
+        @keyframes alwait { from { opacity: .55; } to { opacity: 1; } }
         ha-card.dark .m.on { color: #10261d; text-shadow: none; box-shadow: inset 2px 2px 5px rgba(0,0,0,.3), inset -1px -1px 2px rgba(255,255,255,.25); }
         .code { margin: 16px auto 0; width: ${Math.round(250 * KS)}px; max-width: 100%; height: ${Math.round(44 * KS)}px; border-radius: ${Math.round(22 * KS)}px; background: ${NM.bg}; box-shadow: ${NM.inset}; display: flex; align-items: center; justify-content: center; font-size: 16px; letter-spacing: 6px; }
         .code.need { color: #e0603a; letter-spacing: 0; font-size: 13px; }
@@ -2185,7 +2187,8 @@ class NeumorphicAlarmCard extends HTMLElement {
     const nm = (id) => this._hass?.states?.[id]?.attributes?.friendly_name || id;
     e.badge.textContent = s === "triggered" ? "Alerte" : armed ? "Armée" : s === "disarmed" ? (open.length ? "Non prête" : "Prête") : "…";
     e.badge.className = "badge " + (s === "triggered" ? "bad" : armed || (s === "disarmed" && !open.length) ? "ok" : "");
-    this.shadowRoot.querySelectorAll(".m").forEach((b) => { const m = b.dataset.m; b.classList.toggle("on", m === s || (m === "disarmed" && s === "disarmed")); });
+    const wait = s === "arming" || s === "pending" ? (a.arm_mode || a.next_state) : null;
+    this.shadowRoot.querySelectorAll(".m").forEach((b) => { const m = b.dataset.m; b.classList.toggle("on", m === s || m === wait || (m === "disarmed" && s === "disarmed")); b.classList.toggle("wait", m === wait); });
     const hasCode = (!!a.code_format || !!c.keypad_always) && c.show_keypad !== false;
     e.code.hidden = e.pad.hidden = !hasCode;
     e.code.classList.toggle("need", !!this._need); e.code.classList.toggle("has", !this._need && !!this._code);
@@ -2733,4 +2736,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
