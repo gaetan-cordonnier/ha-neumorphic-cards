@@ -223,7 +223,7 @@ class NeumorphicThermostatCard extends HTMLElement {
     this._els.power.classList.toggle("hidden", this._config.show_power === false);
     this._els.power.classList.toggle("on", !off);
     // LED de fonctionnement : éteinte à l'arrêt, couleur selon le préréglage
-    const ledColors = { program: "#e5484d", manual: "#2fbf71", eco: "#ffa000", ...(this._config.led_colors || {}) };
+    const ledColors = { program: "var(--primary-color, #3fb98f)", manual: "#ff9800", eco: "#ffa000", ...(this._config.led_colors || {}) };
     const ledColor = ledColors[!a.preset_mode || a.preset_mode === "none" ? "manual" : a.preset_mode] || accent;
     this._els.led.classList.toggle("hidden", this._config.show_led === false);
     this._els.led.classList.toggle("on", !off);
@@ -2416,7 +2416,7 @@ class NeumorphicInfoCard extends HTMLElement {
         ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
         ha-card { padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: ${c.script || c.tap_action ? "pointer" : "default"}; }
         .eng { --mdc-icon-size: 28px; width: 28px; height: 28px; flex: none; display: inline-flex; color: var(--c-ink); opacity: .55; text-shadow: none; filter: drop-shadow(1px 1px 0 var(--c-light)); }
-        ha-card.dark .eng { color: #000; opacity: .6; filter: drop-shadow(1px 1px 0 rgba(255,255,255,.08)); }
+        ha-card.dark .eng { color: var(--secondary-text-color); opacity: 1; filter: none; }
         .name { font-size: 14px; font-weight: 600; } .state { font-size: 12px; opacity: .85; }
         ${c.layout === "vertical" ? "ha-card { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 18px 12px; min-height: 96px; } .eng { --mdc-icon-size: 34px; width: 34px; height: 34px; }" : ""}
       </style>
@@ -2751,4 +2751,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.8 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.9 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

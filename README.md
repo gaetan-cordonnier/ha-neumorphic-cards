@@ -402,8 +402,8 @@ gradient:           # optional: gradient along the arc (replaces "color"), 2 col
   - "#5dffb8"       # end (maximum)
 show_led: true      # running LED, top right (off when the device is off)
 led_colors:         # LED color per mode (default values)
-  program: "#e5484d"   # red
-  manual: "#2fbf71"    # green
+  program: "var(--primary-color, #3fb98f)"   # theme turquoise
+  manual: "#ff9800"    # orange
   eco: "#ffa000"       # orange
 ```
 
