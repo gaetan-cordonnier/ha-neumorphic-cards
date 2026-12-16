@@ -2238,6 +2238,8 @@ class NeumorphicShuttersCard extends HTMLElement {
         .row .btns { display: flex; gap: 8px; flex: none; }
         .cb { width: 46px; height: 40px; border: 0; border-radius: 20px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); cursor: pointer; display: grid; place-items: center; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
         .cb:active { box-shadow: ${NM.insetSm}; }
+        .cb.mv { box-shadow: ${NM.insetSm}; animation: covmove 0.9s ease-in-out infinite alternate; }
+        @keyframes covmove { from { opacity: .45; } to { opacity: 1; } }
       </style>
       <ha-card>
         ${c.name === false ? "" : `<div class="sec">${c.name ?? "Volets"}</div>`}
@@ -2260,6 +2262,8 @@ class NeumorphicShuttersCard extends HTMLElement {
       row.querySelector(".ico").classList.toggle("on", s === "open" || s === "opening");
       row.querySelector(".ico").setAttribute("icon", s === "closed" ? "mdi:window-shutter" : "mdi:window-shutter-open");
       row.classList.toggle("un", !st || ["unavailable", "unknown"].includes(s));
+      row.querySelector('[data-s="open_cover"]').classList.toggle("mv", s === "opening");
+      row.querySelector('[data-s="close_cover"]').classList.toggle("mv", s === "closing");
     });
   }
 }
@@ -2747,4 +2751,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.7 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.8 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
