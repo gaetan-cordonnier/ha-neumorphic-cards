@@ -90,7 +90,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
         .target small { font-size: .4em; vertical-align: top; position: relative; top: .25em; margin-left: 2px; }
         .current { font-size: 13px; font-weight: 600; opacity: .85; margin-top: 2px; }
-        .row { display: flex; justify-content: center; gap: 22px; margin-top: -4px; position: relative; }
+        .row { display: flex; justify-content: center; gap: 40px; margin-top: -4px; position: relative; }
         .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
         .round:active { box-shadow: ${NM.insetSm}; background: ${NM.bg}; }
         ha-card { position: relative;
@@ -2747,4 +2747,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.4 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.5 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
