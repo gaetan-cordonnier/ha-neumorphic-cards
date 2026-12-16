@@ -1110,7 +1110,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .go { flex: 1; height: 56px; border: 0; border-radius: 28px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 10px;
           font: inherit; font-size: 16px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
         .go.sm { flex: 0 0 56px; width: 56px; padding: 0; color: var(--secondary-text-color); }
-        .go:disabled { opacity: .4; cursor: default; }
+        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } }
         .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
       </style>
       <ha-card>
@@ -1165,6 +1165,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
   _main() {
     const c = this._config, i = this._info();
     if (i.active) { this._call("button", "press", c.start_button); return; }
+    this._starting = Date.now(); setTimeout(() => this._update(), 90000);
     const m = this._mode(), run = (id, data) => this._hass?.callService("script", String(id).split(".").pop(), data || {});
     if (m === "maintenant" && c.start_script) run(c.start_script, { differe: false });
     else if (m === "intelligent" && c.smart_script) run(c.smart_script);
@@ -1267,6 +1268,8 @@ class NeumorphicDishwasherCard extends HTMLElement {
     if (e.main.dataset.l !== label) { e.main.dataset.l = label; e.main.innerHTML = label; }
     const canStart = !i.active && !i.doorOpen && mode !== "aucun" && (!!c.start_button || !!c.start_script || !!c.smart_script);
     e.main.disabled = i.active ? !c.start_button || i.op === "Aborting" : !canStart;
+    if (i.active) this._starting = 0;
+    e.main.classList.toggle("wait", !i.active && Date.now() - (this._starting || 0) < 90000);
     e.stop.disabled = !i.active || !this._val(c.stop_button) && this._st(c.stop_button)?.state === "unavailable";
   }
 
@@ -1585,7 +1588,7 @@ class NeumorphicWasherCard extends HTMLElement {
           font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
         .go.sm { flex: 0 0 52px; width: 52px; padding: 0; color: var(--secondary-text-color); }
         .go.neutral { color: var(--secondary-text-color); }
-        .go:disabled { opacity: .4; cursor: default; }
+        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } }
         .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
       </style>
       <ha-card>
@@ -1621,6 +1624,7 @@ class NeumorphicWasherCard extends HTMLElement {
   _call(domain, service, entity, data) { if (this._hass && entity) this._hass.callService(domain, service, { entity_id: entity, ...(data || {}) }); }
   _script(data) {
     const id = this._config.start_script; if (!id || !this._hass) return;
+    this._starting = Date.now(); setTimeout(() => this._update(), 90000);
     this._hass.callService("script", id.split(".")[1], data);
   }
   // durée en minutes : nombre (unité s / min / h), « H:MM(:SS) » ou horodatage futur
@@ -1665,6 +1669,8 @@ class NeumorphicWasherCard extends HTMLElement {
     // boutons
     const ok = !!stSt && raw !== "unavailable" && raw !== "unknown";
     e.now.disabled = e.at.disabled = !ok || run || !c.start_script;
+    if (run) this._starting = 0;
+    const wt = !run && Date.now() - (this._starting || 0) < 90000; e.now.classList.toggle("wait", wt); e.at.classList.toggle("wait", wt);
     e.at.hidden = !c.end_time;
     e.pow.disabled = !ok || run || raw === "power_off" || !c.power;
     e.pow.hidden = !c.power;
@@ -1854,7 +1860,7 @@ const EV_BASE_CSS = `
   .tg.on b { left: 21px; }
   .go { width: 100%; height: 52px; margin-top: 18px; border: 0; border-radius: 26px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
     font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
-  .go:disabled { opacity: .4; cursor: default; } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+  .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
 `;
 
 // pose le remplissage et la poignée d'un rail (frac de 0 à 1) dans l'élément racine « el »
@@ -1948,6 +1954,7 @@ class NeumorphicChargerCard extends HTMLElement {
     q(".go").addEventListener("click", () => {
       const run = this._st(c.status)?.state === "charging", cmd = run ? "stop" : "start";
       if (c.confirm && !window.confirm(run ? "Arrêter la charge sur la borne ?" : "Autoriser et démarrer la charge sur la borne ?")) return;
+      if (!run) { this._starting = Date.now(); setTimeout(() => this._update(), 90000); }
       if (c.device_id) this._hass?.callService("easee", "action_command", { device_id: c.device_id, action_command: cmd });
     });
     evToggleBind(this, root, defs);
@@ -1965,6 +1972,8 @@ class NeumorphicChargerCard extends HTMLElement {
     e.card.classList.toggle("dark", !!this._hass?.themes?.darkMode);
     e.card.classList.toggle("off", !!c.inactive);
     const st = this._st(c.status), raw = st?.state, on = raw === "charging";
+    if (on) this._starting = 0;
+    e.go.classList.toggle("wait", !on && Date.now() - (this._starting || 0) < 90000);
     e.name.textContent = c.name ?? "Borne de recharge";
     e.state.textContent = !st ? "Entité introuvable" : (CH_STATES[raw] ?? raw);
     if (e.wbw) { const key = on ? "1" : "0"; if (e.wbw.dataset.k !== key) { e.wbw.dataset.k = key; e.wbw.innerHTML = chargerSvg(on); } }
@@ -2738,4 +2747,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.3 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
