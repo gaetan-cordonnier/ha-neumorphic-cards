@@ -29,6 +29,12 @@ variables and also work without it, thanks to built-in fallback values.
 | EV charger (status, drawing, session / power / cost, current rail, start / stop) | `custom:neumorphic-charger-card` |
 | Electric vehicle (target charge rail, target time, Octopus status, options) | `custom:neumorphic-vehicle-card` |
 
+**Common option `value_color`** (horizontal gauge, cover, dishwasher, freezer, washer, EV charger, electric vehicle): color of the value text printed inside a gauge. Default: the `--nm-gauge-ink` token, a dark ink readable on the light gradient.
+
+```yaml
+value_color: "#0b2a20"
+```
+
 <p align="center"><img src="docs/thermostat-light.png" alt="Thermostat card, light theme" width="280"> &nbsp; <img src="docs/thermostat-dark.png" alt="Thermostat card, dark theme" width="280"></p>
 
 ## Cover

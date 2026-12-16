@@ -41,7 +41,7 @@ function gradAt(stops, t) {
 }
 
 // Jauges des cartes électroménager / borne / véhicule : rail de GAUGE_R px, sans poignée (GAUGE_K = marge de calcul)
-const GAUGE_R = 26, GAUGE_K = 10;
+const GAUGE_R = 33, GAUGE_K = 10;
 
 class NeumorphicThermostatCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -398,7 +398,7 @@ class NeumorphicGaugeCard extends HTMLElement {
         .ticks { position: absolute; inset: 0; }
         .tick { position: absolute; left: 50%; width: 14px; height: 2px; margin: 0 0 -1px -7px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; right: 5px; bottom: 5px; border-radius: 14px; min-height: 0; transition: height .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2), 1px 1px 2px var(--c-s3); }
-        .knob { position: absolute; left: 0; bottom: 0; width: 48px; height: 48px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
+        .knob { position: absolute; left: 3px; bottom: 0; width: 42px; height: 42px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .wrap.drag .fill, .wrap.drag .knob { transition: none; }
         .name { margin-top: 10px; font-size: 12.5px; text-align: center; line-height: 1.25; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; max-width: 100%; overflow-wrap: anywhere; }
         ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); margin-top: 8px; }
@@ -447,13 +447,13 @@ class NeumorphicGaugeCard extends HTMLElement {
       const frac = ok ? Math.min(1, Math.max(0, (raw - o.min) / (o.max - o.min || 1))) : 0;
       const fill = g.querySelector(".fill");
       // avec la poignée, le remplissage s'arrête au centre de celle-ci ; sans, une pilule minimale reste visible
-      const cy = 24 + frac * (HH + 10 - 48);
+      const cy = 21 + frac * (HH + 10 - 42);
       const px = knob ? (ok && frac > 0 ? Math.max(0, cy - 10) : 0) : (ok && frac > 0 ? Math.max(28, frac * (HH - 10)) : 0);
       const kn = g.querySelector(".knob");
-      if (kn) kn.style.transform = `translateY(${-(cy - 24)}px)`;
+      if (kn) kn.style.transform = `translateY(${-(cy - 21)}px)`;
       const tk = g.querySelector(".ticks");
       if (this._config.show_ticks && !tk.childElementCount) {
-        const e = knob ? 24 : 10, span = (knob ? HH + 10 - 48 : HH - 10);
+        const e = knob ? 21 : 10, span = (knob ? HH + 10 - 42 : HH - 10);
         for (let k = 1; k < 10; k++) { const t = document.createElement("div"); t.className = "tick"; t.style.bottom = (e - 5 + (k / 10) * span) + "px"; tk.appendChild(t); }
       } else if (!this._config.show_ticks) tk.innerHTML = "";
       fill.style.height = px + "px";
@@ -539,7 +539,7 @@ class NeumorphicSliderCard extends HTMLElement {
   getCardSize() { return 1 + this._items.length; }
 
   _render() {
-    const R = Number(this._config.height) || 44, K = R + 6;
+    const R = Number(this._config.height) || 44, K = R + 2;
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
@@ -604,7 +604,7 @@ class NeumorphicSliderCard extends HTMLElement {
   _update() {
     this._els.card.classList.toggle("dark", !!this._hass.themes?.darkMode);
     const R = Number(this._config.height) || 44;
-    const K = this._config.show_knob === false ? 10 : R + 6;
+    const K = this._config.show_knob === false ? 10 : R;
     this._els.rows.forEach((row, i) => {
       const o = this._opts(i);
       const box = row.querySelector(".box"), rail = row.querySelector(".rail");
@@ -645,7 +645,7 @@ class NeumorphicSliderCard extends HTMLElement {
   _bind(row, i) {
     const box = row.querySelector(".box");
     const val = (e) => {
-      const o = this._opts(i), r = box.getBoundingClientRect(), K = this._config.show_knob === false ? 10 : (Number(this._config.height) || 44) + 6;
+      const o = this._opts(i), r = box.getBoundingClientRect(), K = this._config.show_knob === false ? 10 : (Number(this._config.height) || 44) + 2;
       const f = Math.min(1, Math.max(0, (e.clientX - r.left - K / 2) / (r.width - K)));
       const v = Math.min(o.max, Math.max(o.min, Math.round((o.min + f * (o.max - o.min)) / o.step) * o.step));
       return Math.round(v * 1000) / 1000;
@@ -699,7 +699,7 @@ class NeumorphicSwitchCard extends HTMLElement {
   _dims() {
     const Wd = Number(this._config.width) || 56, R = Number(this._config.height) || 32;
     // P : marge du remplissage ; K : diamètre de la poignée (2px de plus que le rail, centrée) ; T : décalage de la poignée sur le rail
-    const K = R + 2;
+    const K = R;
     return { Wd, R, P: 4, K, T: (R - K) / 2 };
   }
 
@@ -846,7 +846,7 @@ class NeumorphicCoverCard extends HTMLElement {
   disconnectedCallback() { this._ro?.disconnect(); }
 
   _render() {
-    const c = this._config, R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R + 2;
+    const c = this._config, R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R;
     const slider = c.show_slider !== false;
     this.shadowRoot.innerHTML = `
       <style>
@@ -958,7 +958,7 @@ class NeumorphicCoverCard extends HTMLElement {
     this._els.card.style.paddingBottom = show ? "" : "12px";
     if (!show) return;
     box.classList.toggle("na", !i.avail);
-    const R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R + 2;
+    const R = Number(c.height) || 40, K = c.show_knob === false ? 10 : R;
     const W = box.clientWidth;
     if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
     const raw = this._pending ?? i.pos;
@@ -984,7 +984,7 @@ class NeumorphicCoverCard extends HTMLElement {
 
   _bind(box) {
     const val = (e) => {
-      const r = box.getBoundingClientRect(), R = Number(this._config.height) || 40, K = this._config.show_knob === false ? 10 : R + 2;
+      const r = box.getBoundingClientRect(), R = Number(this._config.height) || 40, K = this._config.show_knob === false ? 10 : R;
       return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - K / 2) / (r.width - K))) * 100);
     };
     box.addEventListener("pointerdown", (e) => {
@@ -1090,7 +1090,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 0; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1104,8 +1104,8 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .tg { width: 48px; height: 26px; border: 0; padding: 0; border-radius: 13px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; }
         .tg i { position: absolute; left: 3px; top: 3px; bottom: 3px; right: 3px; border-radius: 10px; background: var(--acc); display: none; }
         .tg.on i { display: block; }
-        .tg b { position: absolute; top: -1px; left: -1px; width: 28px; height: 28px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
-        .tg.on b { left: 21px; }
+        .tg b { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
+        .tg.on b { left: 22px; }
         .actions { display: flex; gap: 14px; margin-top: 20px; }
         .go { flex: 1; height: 56px; border: 0; border-radius: 28px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 10px;
           font: inherit; font-size: 16px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
@@ -1383,7 +1383,7 @@ class NeumorphicFreezerCard extends HTMLElement {
         .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 0; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .box.set { cursor: pointer; }
         .box.drag .fill, .box.drag .knob { transition: none; }
@@ -1397,8 +1397,8 @@ class NeumorphicFreezerCard extends HTMLElement {
         .tg { width: 48px; height: 26px; border: 0; padding: 0; border-radius: 13px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; flex: none; }
         .tg i { position: absolute; left: 3px; top: 3px; bottom: 3px; right: 3px; border-radius: 10px; background: var(--acc); display: none; }
         .tg.on i { display: block; }
-        .tg b { position: absolute; top: -1px; left: -1px; width: 28px; height: 28px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
-        .tg.on b { left: 21px; }
+        .tg b { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
+        .tg.on b { left: 22px; }
       </style>
       <ha-card>
         <div class="head">
@@ -1576,7 +1576,7 @@ class NeumorphicWasherCard extends HTMLElement {
         .rail { position: absolute; left: 0; right: 0; top: 5px; height: ${GAUGE_R}px; border-radius: ${GAUGE_R / 2}px; background: ${NM.bg}; box-shadow: ${NM.inset}; overflow: hidden; }
         .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
         .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+        .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 0; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
         .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
         .line { display: flex; align-items: center; justify-content: space-between; margin: 0 4px; font-size: 14px; font-weight: 600; }
         .chip { position: relative; padding: 8px 18px; border-radius: 999px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; font-size: 15px; font-weight: 700; color: var(--acct); }
@@ -1844,7 +1844,7 @@ const EV_BASE_CSS = `
   .tick { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: color-mix(in srgb, var(--secondary-text-color) 45%, transparent); }
   .fill { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 0; border-radius: ${GAUGE_R / 2 - 5}px; overflow: hidden; transition: width .35s ease; box-shadow: inset 1px 1px 1.5px color-mix(in srgb, var(--c-light) 55%, transparent), inset -1px -1px 2px var(--c-s2); }
   .gl { position: absolute; left: 0; top: 0; bottom: 0; }
-  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
+  .val { position: absolute; left: ${GAUGE_R / 2 + 2}px; top: 5px; height: ${GAUGE_R}px; display: flex; align-items: center; box-sizing: border-box; padding-top: 0; font-size: 14px; font-weight: 700; color: var(--nm-gauge-ink, #0f3a2c); text-shadow: 0 1px 0 rgba(255,255,255,.28); pointer-events: none; white-space: nowrap; }
   .knob { display: none; position: absolute; top: 3px; left: 0; width: 46px; height: 46px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: transform .35s ease; pointer-events: none; }
   .box.set { cursor: pointer; } .box.drag .fill, .box.drag .knob { transition: none; }
   .ends { display: flex; justify-content: space-between; margin: 0 10px; font-size: 12px; opacity: .75; }
@@ -1856,8 +1856,8 @@ const EV_BASE_CSS = `
   .tg { width: 48px; height: 26px; border: 0; padding: 0; border-radius: 13px; background: ${NM.bg}; box-shadow: ${NM.inset}; position: relative; cursor: pointer; flex: none; }
   .tg i { position: absolute; left: 3px; top: 3px; bottom: 3px; right: 3px; border-radius: 10px; background: var(--acc); display: none; }
   .tg.on i { display: block; }
-  .tg b { position: absolute; top: -1px; left: -1px; width: 28px; height: 28px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
-  .tg.on b { left: 21px; }
+  .tg b { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.knob}; transition: left .25s; }
+  .tg.on b { left: 22px; }
   .go { width: 100%; height: 52px; margin-top: 18px; border: 0; border-radius: 26px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
     font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
   .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
@@ -2751,4 +2751,14 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.9 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+// Option commune « value_color » : couleur du texte à l'intérieur des jauges (par défaut --nm-gauge-ink, encre foncée)
+for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasherCard, NeumorphicFreezerCard, NeumorphicWasherCard, NeumorphicChargerCard, NeumorphicVehicleCard]) {
+  const base = C.prototype.setConfig;
+  C.prototype.setConfig = function (config) {
+    base.call(this, config);
+    if (config && config.value_color) this.style.setProperty("--nm-gauge-ink", config.value_color);
+    else this.style.removeProperty("--nm-gauge-ink");
+  };
+}
+
+console.info("%c NEUMORPHIC-CARDS %c 0.27.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
