@@ -824,6 +824,9 @@ const COVER_ICONS = {
   curtain: ["mdi:curtains-closed", "mdi:curtains"], blind: ["mdi:blinds", "mdi:blinds-open"],
   awning: ["mdi:awning-outline", "mdi:awning-outline"],
 };
+// Pictogrammes des boutons de volets : triangles et carré dessinés ici, identiques dans toutes les cartes
+const NM_ICO = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round">${d}</svg>`;
+const TRI_UP = NM_ICO('<path d="M12 6L20 18H4z"/>'), TRI_DOWN = NM_ICO('<path d="M12 18L4 6H20z"/>'), SQ_STOP = NM_ICO('<rect x="6" y="6" width="12" height="12" rx="2"/>');
 const COVER_LABELS = { open: "Ouvert", closed: "Fermé", opening: "Ouverture…", closing: "Fermeture…", unavailable: "Indisponible", unknown: "Inconnu" };
 
 class NeumorphicCoverCard extends HTMLElement {
@@ -866,8 +869,9 @@ class NeumorphicCoverCard extends HTMLElement {
         button { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn};
           color: var(--secondary-text-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 20px; transition: box-shadow .2s; -webkit-tap-highlight-color: transparent; }
         button.press { box-shadow: ${NM.insetSm}; color: var(--acc); }
-        button.press { animation: covmove 0.9s ease-in-out infinite alternate; }
-        @keyframes covmove { from { opacity: .45; } to { opacity: 1; } }
+        button.press:disabled { opacity: 1; }
+        button.press svg { animation: covmove 0.9s ease-in-out infinite alternate; }
+        @keyframes covmove { from { opacity: .25; } to { opacity: 1; } }
         button[hidden] { display: none; }
         button:disabled { opacity: .4; cursor: default; }
         .na { opacity: .55; }
@@ -889,9 +893,9 @@ class NeumorphicCoverCard extends HTMLElement {
           ${c.show_icon === false ? "" : `<ha-icon class="ico"></ha-icon>`}
           <div class="txt">${c.show_name === false ? "" : `<div class="name"></div>`}${c.show_state === false ? "" : `<div class="state"></div>`}</div>
           <div class="btns">
-            <button class="up" aria-label="Ouvrir"><ha-icon icon="mdi:chevron-up"></ha-icon></button>
-            <button class="stop" aria-label="Stop"><ha-icon icon="mdi:stop"></ha-icon></button>
-            <button class="down" aria-label="Fermer"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
+            <button class="up" aria-label="Ouvrir">${TRI_UP}</button>
+            <button class="stop" aria-label="Stop">${SQ_STOP}</button>
+            <button class="down" aria-label="Fermer">${TRI_DOWN}</button>
           </div>
         </div>
         ${slider ? `<div class="box" hidden><div class="rail"><div class="ticks"></div><div class="fill"><div class="gl"></div></div></div><div class="val"></div>${c.show_knob === false ? "" : `<div class="knob"></div>`}</div>` : ""}
@@ -1110,7 +1114,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         .go { flex: 1; height: 56px; border: 0; border-radius: 28px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 10px;
           font: inherit; font-size: 16px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
         .go.sm { flex: 0 0 56px; width: 56px; padding: 0; color: var(--secondary-text-color); }
-        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } }
+        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { color: color-mix(in srgb, var(--acct) 25%, transparent); } to { color: var(--acct); } }
         .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
       </style>
       <ha-card>
@@ -1588,7 +1592,7 @@ class NeumorphicWasherCard extends HTMLElement {
           font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
         .go.sm { flex: 0 0 52px; width: 52px; padding: 0; color: var(--secondary-text-color); }
         .go.neutral { color: var(--secondary-text-color); }
-        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } }
+        .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { color: color-mix(in srgb, var(--acct) 25%, transparent); } to { color: var(--acct); } }
         .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
       </style>
       <ha-card>
@@ -1860,7 +1864,7 @@ const EV_BASE_CSS = `
   .tg.on b { left: 23px; }
   .go { width: 100%; height: 52px; margin-top: 18px; border: 0; border-radius: 26px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; display: flex; align-items: center; justify-content: center; gap: 8px;
     font: inherit; font-size: 15px; font-weight: 700; color: var(--acct); text-shadow: inherit; cursor: pointer; --mdc-icon-size: 20px; -webkit-tap-highlight-color: transparent; }
-  .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { opacity: .45; } to { opacity: 1; } } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
+  .go:disabled { opacity: .4; cursor: default; } .go.wait { animation: gowait .8s ease-in-out infinite alternate; } @keyframes gowait { from { color: color-mix(in srgb, var(--acct) 25%, transparent); } to { color: var(--acct); } } .go:not(:disabled):active { box-shadow: ${NM.insetSm}; }
 `;
 
 // pose le remplissage et la poignée d'un rail (frac de 0 à 1) dans l'élément racine « el »
@@ -2236,15 +2240,16 @@ class NeumorphicShuttersCard extends HTMLElement {
         ${c.color ? `ha-card { --ev-color: ${c.color}; }` : ""}
         .sec { margin-top: 0; }
         .row .btns { display: flex; gap: 8px; flex: none; }
-        .cb { width: 46px; height: 40px; border: 0; border-radius: 20px; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); cursor: pointer; display: grid; place-items: center; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
+        .cb { width: 38px; height: 38px; border: 0; padding: 0; border-radius: 50%; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--acct); cursor: pointer; display: grid; place-items: center; --mdc-icon-size: 22px; -webkit-tap-highlight-color: transparent; }
         .cb:active { box-shadow: ${NM.insetSm}; }
-        .cb.mv { box-shadow: ${NM.insetSm}; animation: covmove 0.9s ease-in-out infinite alternate; }
-        @keyframes covmove { from { opacity: .45; } to { opacity: 1; } }
+        .cb.mv { box-shadow: ${NM.insetSm}; }
+        .cb.mv svg { animation: covmove 0.9s ease-in-out infinite alternate; }
+        @keyframes covmove { from { opacity: .25; } to { opacity: 1; } }
       </style>
       <ha-card>
         ${c.name === false ? "" : `<div class="sec">${c.name ?? "Volets"}</div>`}
         ${c.covers.map((x, i) => `<div class="row" data-i="${i}" style="${i ? "" : "margin-top:0"}"><ha-icon class="ico" icon="mdi:window-shutter"></ha-icon><div class="txt"><div class="name"></div><div class="state"></div></div>
-          <div class="btns"><button class="cb" data-s="open_cover"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></button><button class="cb" data-s="stop_cover"><ha-icon icon="mdi:stop"></ha-icon></button><button class="cb" data-s="close_cover"><ha-icon icon="mdi:arrow-down-bold"></ha-icon></button></div></div>`).join("")}
+          <div class="btns"><button class="cb" data-s="open_cover">${TRI_UP}</button><button class="cb" data-s="stop_cover">${SQ_STOP}</button><button class="cb" data-s="close_cover">${TRI_DOWN}</button></div></div>`).join("")}
       </ha-card>`;
     this._e = this.shadowRoot.querySelector("ha-card");
     this.shadowRoot.querySelectorAll(".row").forEach((row) => row.querySelectorAll(".cb").forEach((b) => b.addEventListener("click", () => {
@@ -2761,4 +2766,4 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
   };
 }
 
-console.info("%c NEUMORPHIC-CARDS %c 0.27.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.28.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");

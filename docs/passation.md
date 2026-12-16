@@ -12,7 +12,7 @@ Dépôt voisin (thème, fournisseur des tokens) : `../ha-neumorphic-theme`
 ## État actuel
 
 - Un seul fichier, écrit à la main : `dist/neumorphic-cards.js`. Aucun bundler, aucune dépendance. HACS le sert tel quel (`hacs.json`).
-- Version courante : 0.27.2, lue dans le `console.info` final du fichier. Aucun tag Git.
+- Version courante : 0.28.0, lue dans le `console.info` final du fichier. Aucun tag Git.
 - Cartes (voir `README.md` pour la liste et les options) : thermostat, jauges verticales, jauge horizontale, interrupteur, volet, volets groupés, ouvertures, alarme, lave-vaisselle, lave-linge, congélateur, borne, véhicule, entretien, météo et cartes d'information.
 - `README.md` documente chaque carte avec un bloc YAML d'options. Il est rédigé en anglais (comme le README du thème) ; `CLAUDE.md` et `docs/passation.md` restent en français. Captures clair et sombre dans `docs/`.
 - `scripts/check_cards.py` vérifie la syntaxe (`node --check`), l'enregistrement de chaque carte dans `window.customCards`, sa présence dans le README, `getStubConfig` et la version. La CI le lance.

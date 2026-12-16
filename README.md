@@ -65,7 +65,7 @@ show_name: true
 show_state: true                    # state text under the name (with the position when partial)
 ```
 
-Three raised round buttons: open, stop, close. The button of the current movement appears pressed; open is
+Three raised round buttons (▲ open, ■ stop, ▼ close, drawn as triangles and a square, identical in the shutters card). While the cover moves, the pressed button's triangle blinks. The button of the current movement appears pressed; open is
 disabled when fully open, close when fully closed, and stop is only active while the cover moves. Buttons the
 entity does not support are hidden. The rail needs a cover with `set_position` and a `current_position`; the
 position is sent on release. Without a position, or with `show_slider: false`, the card is just the header and
