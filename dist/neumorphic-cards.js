@@ -866,6 +866,8 @@ class NeumorphicCoverCard extends HTMLElement {
         button { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn};
           color: var(--secondary-text-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 20px; transition: box-shadow .2s; -webkit-tap-highlight-color: transparent; }
         button.press { box-shadow: ${NM.insetSm}; color: var(--acc); }
+        button.press { animation: covmove 0.9s ease-in-out infinite alternate; }
+        @keyframes covmove { from { opacity: .45; } to { opacity: 1; } }
         button[hidden] { display: none; }
         button:disabled { opacity: .4; cursor: default; }
         .na { opacity: .55; }
@@ -2736,4 +2738,4 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-console.info("%c NEUMORPHIC-CARDS %c 0.26.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.26.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
