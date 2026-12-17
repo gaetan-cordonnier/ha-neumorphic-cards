@@ -43,7 +43,7 @@ function gradAt(stops, t) {
 // Couleurs par mode : menthe/jaune/rose en sombre, indigo -> cyan -> vert -> jaune en clair.
 // `gradient: theme` (et le dégradé par défaut des cartes appareils) suit le mode du thème ; un tableau `gradient` garde la priorité.
 const NM_G_DARK = ["#5dffb8", "#e6e96f", "#ff4fb0"];
-const NM_G_LIGHT = ["#4a4fe0", "#22bfd8", "#7fd45a", "#f2d03b"];
+const NM_G_LIGHT = ["#7c3aed", "#e0409a", "#f5873a", "#f2d03b"];
 function nmGrad(g, dark, always, mirror) {
   if (Array.isArray(g) && g.length > 1) return g;
   if (g !== "theme" && !always) return null;
