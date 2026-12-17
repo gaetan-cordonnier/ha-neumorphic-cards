@@ -763,7 +763,7 @@ class NeumorphicSwitchCard extends HTMLElement {
     const { Wd, P, K, T } = this._dims();
     this._els.card.classList.toggle("dark", !!h.themes?.darkMode);
     const dark0 = !!h.themes?.darkMode;
-    const color = c.color || (dark0 ? "#5dffb8" : "#3f5be0");
+    const color = c.color || (dark0 ? "#5dffb8" : "#7c3aed");
     const grad = nmGrad(c.gradient, dark0);
     this._els.card.style.setProperty("--sw-color", grad ? grad[0] : color);
     const avail = !!st && st.state !== "unavailable";
@@ -869,7 +869,7 @@ class NeumorphicCoverCard extends HTMLElement {
         ha-card { padding: ${slider ? "14px 18px 18px" : "12px 18px"}; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "var(--primary-color, #3fb98f)"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --acc: ${c.color || "var(--primary-color, #3fb98f)"}; --acct: ${c.color || "#7c3aed"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         .head { display: flex; align-items: center; gap: 14px; }
         .ico { --mdc-icon-size: 28px; flex: none; color: var(--secondary-text-color); }
@@ -1070,7 +1070,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --acc: ${c.color || "#b79af7"}; --acct: ${c.color || "#7c3aed"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .5; pointer-events: none; }
         [hidden] { display: none !important; }
@@ -1375,7 +1375,7 @@ class NeumorphicFreezerCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --acc: ${c.color || "#b79af7"}; --acct: ${c.color || "#7c3aed"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
         [hidden] { display: none !important; }
@@ -1572,7 +1572,7 @@ class NeumorphicWasherCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --acc: ${c.color || "#b79af7"}; --acct: ${c.color || "#7c3aed"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
         [hidden] { display: none !important; }
@@ -1727,7 +1727,7 @@ class NeumorphicMaintenanceCard extends HTMLElement {
         ha-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --st: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --st: ${c.color || "#7c3aed"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --st: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.soon { --st: #e0a030; } ha-card.late { --st: #e0603a; }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
@@ -1837,7 +1837,7 @@ const EV_BASE_CSS = `
   ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
     --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
     --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-    --acc: var(--ev-color, #8c9cf5); --acct: var(--ev-color, #3f5be0); color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+    --acc: var(--ev-color, #b79af7); --acct: var(--ev-color, #7c3aed); color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
   ha-card.dark { --kn-sh: ${NM.btn}; --acc: var(--ev-color, #5dffb8); --acct: var(--ev-color, #5dffb8); --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
   ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
   [hidden] { display: none !important; }
