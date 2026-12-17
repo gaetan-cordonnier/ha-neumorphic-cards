@@ -40,6 +40,17 @@ function gradAt(stops, t) {
   return stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
 }
 
+// Couleurs par mode : menthe/jaune/rose en sombre, indigo -> cyan -> vert -> jaune en clair.
+// `gradient: theme` (et le dégradé par défaut des cartes appareils) suit le mode du thème ; un tableau `gradient` garde la priorité.
+const NM_G_DARK = ["#5dffb8", "#e6e96f", "#ff4fb0"];
+const NM_G_LIGHT = ["#4a4fe0", "#22bfd8", "#7fd45a", "#f2d03b"];
+function nmGrad(g, dark, always, mirror) {
+  if (Array.isArray(g) && g.length > 1) return g;
+  if (g !== "theme" && !always) return null;
+  const b = dark ? NM_G_DARK : NM_G_LIGHT;
+  return mirror ? b.concat(b.slice(0, -1).reverse()) : b;
+}
+
 // Jauges des cartes électroménager / borne / véhicule : rail de GAUGE_R px, sans poignée (GAUGE_K = marge de calcul)
 const GAUGE_R = 33, GAUGE_K = 10;
 
@@ -184,7 +195,8 @@ class NeumorphicThermostatCard extends HTMLElement {
     const accent = this._config.color || (heating ? "var(--state-climate-heat-color, #ff8100)" : "var(--primary-color, #3fb98f)");
     this._els.name.textContent = this._config.name || a.friendly_name || this._config.entity;
     const fill = this._els.fill;
-    const gstops = Array.isArray(this._config.gradient) && this._config.gradient.length > 1 ? this._config.gradient.map(parseColor) : null;
+    const gl0 = nmGrad(this._config.gradient, !!this._hass.themes?.darkMode, false, true);
+    const gstops = gl0 ? gl0.map(parseColor) : null;
     if (gstops) {
       fill.style.opacity = 0;
       const gk = `${gstops.join("|")}|${ang.toFixed(2)}`;
@@ -427,7 +439,7 @@ class NeumorphicGaugeCard extends HTMLElement {
   }
 
   _fill(i, o) {
-    const grad = it_grad(o.it, this._config);
+    const grad = it_grad(o.it, this._config, !!this._hass?.themes?.darkMode);
     const H = (Number(this._config.height) || 170) - (this._config.show_knob === false ? 10 : 24);
     if (grad) {
       const c = grad.map((x) => x);
@@ -501,9 +513,8 @@ class NeumorphicGaugeCard extends HTMLElement {
     rail.addEventListener("pointercancel", end);
   }
 }
-function it_grad(it, cfg) {
-  const g = it.gradient || cfg.gradient;
-  return Array.isArray(g) && g.length > 1 ? g : null;
+function it_grad(it, cfg, dark) {
+  return nmGrad(it.gradient || cfg.gradient, dark);
 }
 
 customElements.define("neumorphic-gauge-card", NeumorphicGaugeCard);
@@ -618,7 +629,7 @@ class NeumorphicSliderCard extends HTMLElement {
       if (this._config.show_knob === false && frac > 0) fw = Math.max(R - 10, fw);
       row.querySelector(".fill").style.width = fw + "px";
       const kn = row.querySelector(".knob"); if (kn) kn.style.transform = `translateX(${cx - K / 2}px)`;
-      const gl = row.querySelector(".gl"), grad = it_grad(o.it, this._config);
+      const gl = row.querySelector(".gl"), grad = it_grad(o.it, this._config, !!this._hass.themes?.darkMode);
       gl.style.width = (W - 10) + "px";
       gl.style.background = grad ? `linear-gradient(to right, ${grad.join(", ")})` : (o.it.color || this._config.color || "var(--primary-color, #3fb98f)");
       box.classList.toggle("set", o.settable);
@@ -751,8 +762,9 @@ class NeumorphicSwitchCard extends HTMLElement {
     const h = this._hass, c = this._config, st = h.states?.[c.entity];
     const { Wd, P, K, T } = this._dims();
     this._els.card.classList.toggle("dark", !!h.themes?.darkMode);
-    const color = c.color || "#5dffb8";
-    const grad = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : null;
+    const dark0 = !!h.themes?.darkMode;
+    const color = c.color || (dark0 ? "#5dffb8" : "#3f5be0");
+    const grad = nmGrad(c.gradient, dark0);
     this._els.card.style.setProperty("--sw-color", grad ? grad[0] : color);
     const avail = !!st && st.state !== "unavailable";
     this._els.card.classList.toggle("na", !avail);
@@ -857,7 +869,7 @@ class NeumorphicCoverCard extends HTMLElement {
         ha-card { padding: ${slider ? "14px 18px 18px" : "12px 18px"}; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "var(--primary-color, #3fb98f)"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --acc: ${c.color || "var(--primary-color, #3fb98f)"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         .head { display: flex; align-items: center; gap: 14px; }
         .ico { --mdc-icon-size: 28px; flex: none; color: var(--secondary-text-color); }
@@ -1025,7 +1037,6 @@ const DW_PROGS = {
   NightWash: ["Nuit", "silencieux"], Silent50: ["Silence", "50 °C"],
 };
 const DW_STATES = { Run: "En cours", Pause: "En pause", DelayedStart: "Départ différé", Ready: "Prêt", Finished: "Terminé", Inactive: "Éteint", Aborting: "Arrêt en cours", ActionRequired: "Action requise", Error: "Erreur" };
-const DW_GRADIENT = ["#5dffb8", "#e6e96f", "#ff4fb0", "#e6e96f", "#5dffb8"];
 const DW_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v3h12V4H6zm0 5v11h12V9H6zm3 2h2v2H9v-2zm4 0h2v2h-2v-2zm-4 4h2v2H9v-2zm4 0h2v2h-2v-2z"/></svg>';
 const dwSuffix = (v) => String(v ?? "").split(".").pop();
 const dwHuman = (v) => dwSuffix(v).replace(/([a-z])([A-Z0-9])/g, "$1 $2");
@@ -1059,8 +1070,8 @@ class NeumorphicDishwasherCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
-        ha-card.dark { --kn-sh: ${NM.btn}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .5; pointer-events: none; }
         [hidden] { display: none !important; }
         .head { display: flex; align-items: center; gap: 14px; }
@@ -1283,7 +1294,7 @@ class NeumorphicDishwasherCard extends HTMLElement {
     box.querySelector(".fill").style.display = frac > 0 || gradient ? "" : "none";
     box.querySelector(".knob").style.transform = `translateX(${cx - K / 2}px)`;
     const gl = box.querySelector(".gl"); gl.style.width = (W - 10) + "px";
-    gl.style.background = gradient ? `linear-gradient(to right, ${(this._config.gradient || DW_GRADIENT).join(", ")})` : "var(--acc)";
+    gl.style.background = gradient ? `linear-gradient(to right, ${nmGrad(this._config.gradient, !!this._hass?.themes?.darkMode, true, true).join(", ")})` : "var(--acc)";
     const v = box.querySelector(".val"); v.textContent = text; v.style.opacity = frac > 0.18 ? "1" : "0";
     if (ticks) {
       const t = box.querySelector(".ticks");
@@ -1328,7 +1339,6 @@ window.customCards.push({
 // ─────────────────────────────────────────────────────────────────────────────
 // Congélateur : consigne de température (rail), super congélation, mode éco, éclairage
 // ─────────────────────────────────────────────────────────────────────────────
-const FZ_GRADIENT = ["#5dffb8", "#e6e96f", "#ff4fb0", "#e6e96f", "#5dffb8"];
 
 class NeumorphicFreezerCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -1365,8 +1375,8 @@ class NeumorphicFreezerCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
-        ha-card.dark { --kn-sh: ${NM.btn}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
         [hidden] { display: none !important; }
         .head { display: flex; align-items: center; gap: 14px; }
@@ -1472,7 +1482,7 @@ class NeumorphicFreezerCard extends HTMLElement {
     e.fill.style.width = fw + "px";
     e.knob.style.transform = `translateX(${cx - K / 2}px)`;
     e.knob.style.opacity = ok ? "1" : ".5";
-    const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+    const g = nmGrad(c.gradient, !!this._hass?.themes?.darkMode, true, true);
     e.gl.style.width = (W - 10) + "px";
     e.gl.style.background = `linear-gradient(to right, ${g.join(", ")})`;
     e.val.textContent = ok ? this._fmt(raw, o.unit) : "";
@@ -1562,8 +1572,8 @@ class NeumorphicWasherCard extends HTMLElement {
         ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
-        ha-card.dark { --kn-sh: ${NM.btn}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+          --acc: ${c.color || "#8c9cf5"}; --acct: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+        ha-card.dark { --kn-sh: ${NM.btn}; --acc: ${c.color || "#5dffb8"}; --acct: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
         [hidden] { display: none !important; }
         .head { display: flex; align-items: center; gap: 14px; }
@@ -1658,7 +1668,7 @@ class NeumorphicWasherCard extends HTMLElement {
       const W = e.box.clientWidth;
       if (!W) { requestAnimationFrame(() => this._built && this._update()); return; }
       const f = Math.min(1, Math.max(0, 1 - rem / tot)), K = GAUGE_K, cx = K / 2 + f * (W - K), fw = Math.max(0, cx - 5);
-      const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+      const g = nmGrad(c.gradient, !!this._hass?.themes?.darkMode, true, true);
       e.fill.style.width = fw + "px"; e.knob.style.transform = `translateX(${cx - K / 2}px)`;
       e.gl.style.width = (W - 10) + "px"; e.gl.style.background = `linear-gradient(to right, ${g.join(", ")})`;
       e.val.textContent = Math.round(f * 100) + " %"; e.val.style.opacity = fw > 70 ? "1" : "0";
@@ -1717,7 +1727,7 @@ class NeumorphicMaintenanceCard extends HTMLElement {
         ha-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
           --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
           --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-          --st: ${c.color || "#14a878"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+          --st: ${c.color || "#3f5be0"}; color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
         ha-card.dark { --kn-sh: ${NM.btn}; --st: ${c.color || "#5dffb8"}; --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
         ha-card.soon { --st: #e0a030; } ha-card.late { --st: #e0603a; }
         ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
@@ -1827,8 +1837,8 @@ const EV_BASE_CSS = `
   ha-card { padding: 16px 18px 18px; background: ${NM.bg}; box-shadow: ${NM.raised}; border-radius: ${NM.radius};
     --c-light: var(--nm-shadow-light, #ffffff); --c-ink: var(--nm-shadow-dark, #0d2750);
     --c-s1: color-mix(in srgb, var(--c-ink) 38%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 20%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 12%, transparent);
-    --acc: var(--ev-color, #5dffb8); --acct: var(--ev-color, #14a878); color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
-  ha-card.dark { --kn-sh: ${NM.btn}; --acct: var(--ev-color, #5dffb8); --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+    --acc: var(--ev-color, #8c9cf5); --acct: var(--ev-color, #3f5be0); color: var(--secondary-text-color); text-shadow: ${NM.engrave}; }
+  ha-card.dark { --kn-sh: ${NM.btn}; --acc: var(--ev-color, #5dffb8); --acct: var(--ev-color, #5dffb8); --c-s1: color-mix(in srgb, var(--c-ink) 90%, transparent); --c-s2: color-mix(in srgb, var(--c-ink) 65%, transparent); --c-s3: color-mix(in srgb, var(--c-ink) 45%, transparent); }
   ha-card.off { opacity: .4; filter: grayscale(1); pointer-events: none; }
   [hidden] { display: none !important; }
   .head { display: flex; align-items: center; gap: 14px; }
@@ -1991,7 +2001,7 @@ class NeumorphicChargerCard extends HTMLElement {
     e.cur.hidden = !(on && c.current && cur !== undefined);
     if (!e.cur.hidden) {
       e.mx.textContent = Math.round(mx) + " A";
-      const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+      const g = nmGrad(c.gradient, !!this._hass?.themes?.darkMode, true, true);
       if (!evRail(e.cur, cur / mx, g, this._fmt(cur, cur % 1 ? 1 : 0) + " A", true)) requestAnimationFrame(() => this._built && this._update());
     }
     // bouton
@@ -2074,7 +2084,7 @@ class NeumorphicVehicleCard extends HTMLElement {
     e.badge.hidden = !(oc && ov); if (ov) { e.badge.textContent = ov[1]; e.badge.className = "badge " + ov[2]; }
     const raw = this._pending ?? (o.ok ? parseFloat(o.st.state) : NaN), ok = !isNaN(raw);
     e.lo.textContent = o.min + " " + o.unit; e.hi.textContent = o.max + " " + o.unit;
-    const g = Array.isArray(c.gradient) && c.gradient.length > 1 ? c.gradient : FZ_GRADIENT;
+    const g = nmGrad(c.gradient, !!this._hass?.themes?.darkMode, true, true);
     if (!evRail(this.shadowRoot, (raw - o.min) / (o.max - o.min || 1), g, Math.round(raw) + " " + o.unit, ok)) { requestAnimationFrame(() => this._built && this._update()); return; }
     evTicks(this.shadowRoot, 10);
     e.box.classList.toggle("set", o.settable);
@@ -2762,4 +2772,4 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
   };
 }
 
-console.info("%c NEUMORPHIC-CARDS %c 0.28.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.29.0 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
