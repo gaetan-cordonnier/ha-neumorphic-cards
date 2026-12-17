@@ -2762,7 +2762,7 @@ class NeumorphicOpeningsCard extends HTMLElement {
 customElements.define("neumorphic-openings-card", NeumorphicOpeningsCard);
 window.customCards.push({ type: "neumorphic-openings-card", name: "Ouvertures neumorphiques", description: "État des fenêtres, portes, Velux : tuiles fermé / ouvert / capteur muet, ou bandeau de synthèse.", preview: false });
 
-// Option commune « value_color » : couleur du texte à l'intérieur des jauges (par défaut blanc en clair, gris foncé en sombre)
+// Option commune « value_color » : couleur du texte à l'intérieur des jauges (par défaut blanc en clair, encre verte foncée en sombre)
 for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasherCard, NeumorphicFreezerCard, NeumorphicWasherCard, NeumorphicChargerCard, NeumorphicVehicleCard]) {
   const base = C.prototype.setConfig;
   C.prototype.setConfig = function (config) {
@@ -2770,7 +2770,7 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
     if (config && config.value_color) this.style.setProperty("--nm-gauge-ink", config.value_color);
     else this.style.removeProperty("--nm-gauge-ink");
   };
-  // Texte dans les jauges : blanc en thème clair (sur violet), gris foncé en thème sombre (sur menthe)
+  // Texte dans les jauges : blanc en thème clair (sur violet), encre verte foncée en thème sombre (sur menthe)
   const d = Object.getOwnPropertyDescriptor(C.prototype, "hass");
   if (d && d.set) {
     Object.defineProperty(C.prototype, "hass", {
@@ -2778,7 +2778,7 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
       get: d.get,
       set(h) {
         const dark = !!(h && h.themes && h.themes.darkMode);
-        this.style.setProperty("--nm-gi", dark ? "#2b2f36" : "#ffffff");
+        this.style.setProperty("--nm-gi", dark ? "#0f3a2c" : "#ffffff");
         this.style.setProperty("--nm-gi-sh", dark ? "0 1px 0 rgba(255,255,255,.28)" : "0 1px 0 rgba(0,0,0,.22)");
         d.set.call(this, h);
       },
