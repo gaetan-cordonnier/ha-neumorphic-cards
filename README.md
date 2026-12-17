@@ -31,7 +31,7 @@ variables and also work without it, thanks to built-in fallback values.
 
 **Colors by mode.** Without `color`, the cards use mint (`#5dffb8`) in the dark theme and violet (`#7c3aed`) in the light theme. The default gradient of the appliance cards (dishwasher, freezer, washer, EV charger, electric vehicle) follows the mode too: mint, yellow and pink in dark; indigo, cyan, green and yellow in light. On the thermostat, the vertical gauges, the horizontal gauge and the switch, write `gradient: theme` to get the same mode-dependent gradient; an explicit `gradient` list or `color` always wins.
 
-**Common option `value_color`** (horizontal gauge, cover, dishwasher, freezer, washer, EV charger, electric vehicle): color of the value text printed inside a gauge. Default: the `--nm-gauge-ink` token, a dark ink readable on the light gradient.
+**Common option `value_color`** (horizontal gauge, cover, dishwasher, freezer, washer, EV charger, electric vehicle): color of the value text printed inside a gauge. Default: white in the light theme (on the violet gradient), dark grey in the dark theme (on the mint gradient).
 
 ```yaml
 value_color: "#0b2a20"
