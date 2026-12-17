@@ -70,7 +70,7 @@ class NeumorphicThermostatCard extends HTMLElement {
         :host { display: block; }
         ha-card, .card { background: ${NM.bg}; border-radius: ${NM.radius}; box-shadow: ${NM.raised}; padding: 16px 16px 20px; text-shadow: ${NM.engrave}; color: var(--secondary-text-color); }
         .head { display: flex; justify-content: center; font-size: 16px; padding: 4px 0 8px; }
-        .dial { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .dial { container-type: inline-size; position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
         .plate { position: absolute; inset: 2%; border-radius: 50%; background: ${NM.bg}; box-shadow: var(--nm-raised-sm, ${NM.raised}); }
         .well { position: absolute; inset: 11%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 6px 7px 12px var(--c-s1), inset -5px -5px 9px var(--c-light); }
         .seat { position: absolute; inset: 20.5%; border-radius: 50%; background: ${NM.bg}; box-shadow: inset 2px 3px 5px var(--c-s2), inset -2px -2px 4px var(--c-light); }
@@ -86,10 +86,10 @@ class NeumorphicThermostatCard extends HTMLElement {
         svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
         .track { stroke: var(--c-s3); }
         .center { position: absolute; inset: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
-        .label { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
-        .target { font-size: clamp(30px, 11vw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
+        .label { font-size: clamp(8px, 3.4cqw, 11px); font-weight: 600; letter-spacing: .02em; opacity: .75; max-width: 80%; }
+        .target { font-size: clamp(14px, 15cqw, 48px); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
         .target small { font-size: .4em; vertical-align: top; position: relative; top: .25em; margin-left: 2px; }
-        .current { font-size: 13px; font-weight: 600; opacity: .85; margin-top: 2px; }
+        .current { font-size: clamp(9px, 4cqw, 13px); font-weight: 600; opacity: .85; margin-top: 2px; }
         .row { display: flex; justify-content: center; gap: 40px; margin-top: -4px; position: relative; }
         .round { width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer; background: ${NM.btnBg}; box-shadow: ${NM.btn}; color: var(--secondary-text-color); font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: ${NM.engrave}; }
         .round:active { box-shadow: ${NM.insetSm}; background: ${NM.bg}; }
@@ -2762,4 +2762,4 @@ for (const C of [NeumorphicSliderCard, NeumorphicCoverCard, NeumorphicDishwasher
   };
 }
 
-console.info("%c NEUMORPHIC-CARDS %c 0.28.1 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
+console.info("%c NEUMORPHIC-CARDS %c 0.28.2 ", "color:#fff;background:#3fb98f;font-weight:700", "color:#3fb98f");
